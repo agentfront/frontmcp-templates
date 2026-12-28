@@ -1,0 +1,100 @@
+# FrontMCP Starter
+
+A TypeScript MCP server with tools, an in-chat widget and tests, plus a page where you can call every tool. It runs in a Next.js app, and is built with [FrontMCP](https://frontmcp.dev).
+
+![The code of a track_order tool, and the order widget it shows in a chat](./app/opengraph-image.png)
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fagentfront%2Ffrontmcp-templates%2Ftree%2Fmain%2Fstarter)
+
+There is nothing to fill in. When the deployment is ready, open the page, call a tool, and add `https://your-app.vercel.app/mcp` to ChatGPT, Claude, Claude Code, Grok Build (Cursor) or VS Code. The page has the steps for each.
+
+## What is in it
+
+- **Two tools.** `track_order` shows one order, and `find_orders` lists them. The orders are sample data in `mcp/orders.ts`.
+- **A widget.** Claude and ChatGPT draw the answer of `track_order` as a small tracker instead of text.
+- **A resource and a prompt**, so you can see how both are written.
+- **A page** that lists your tools, makes a form for each one, and shows the answer as the widget and as JSON.
+- **A chat** that uses your tools, on the visitor's own key or on yours.
+- **Tests** for the server and the page.
+
+## Run it
+
+You need Node.js 24 or later.
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. The MCP server is at http://localhost:3000/mcp.
+
+```bash
+npm test             # the server, the chat limits and the forms
+npx playwright install chromium
+npm run build && npm run test:e2e   # the page, on a desktop and a phone size
+```
+
+## Add a tool
+
+Create `mcp/tools/cancel-order.ts`:
+
+```ts
+import { Tool, ToolContext, z } from '@frontmcp/sdk';
+
+@Tool({
+  name: 'cancel_order',
+  description: 'Cancel an order that is not shipped yet',
+  inputSchema: { id: z.string().describe('Order number') },
+  annotations: { destructiveHint: true },
+})
+export class CancelOrderTool extends ToolContext {
+  async execute({ id }: { id: string }) {
+    return { id, cancelled: true };
+  }
+}
+```
+
+Add `CancelOrderTool` to `tools` in `mcp/server.ts`. It is now on the page and in every connected AI app.
+
+## The chat
+
+A visitor can always chat on their own key. The browser calls OpenAI, Anthropic, Google or OpenRouter directly, so the key never reaches your app. A browser test checks that.
+
+To let visitors chat without a key, on your AI Gateway credit:
+
+1. Add an Upstash Redis store to the project in Vercel, under Storage. The chat counts messages there.
+2. Set a [monthly budget](https://vercel.com/docs/ai-gateway/observability-and-spend/budgets) for the project in AI Gateway. It is the most the chat can cost you.
+3. Set `SHARED_CHAT` to `on`, and deploy again.
+
+| Limit | Each visitor | All visitors |
+| --- | --- | --- |
+| A minute | 4 messages | 30 messages |
+| An hour | 20 | 120 |
+| A day | 40 | 300 |
+| 30 days | 200 | Your budget |
+
+Change them in `lib/chat-limits.ts`. A visitor is counted by a hash of their network address, which the store drops after 30 days. On Vercel, BotID also turns away automated requests.
+
+| Setting | Needed | What it does |
+| --- | --- | --- |
+| `SHARED_CHAT` | No | `on` lets visitors chat on your credit |
+| `CHAT_MODEL` | No | The AI Gateway model of the shared chat. It is `openai/gpt-6-luna` unless you set it |
+
+## Before you add private data
+
+The server is open to anyone who has its address. That is fine for sample orders. Before a tool reads something private, add sign-in: change `auth` in `mcp/server.ts`, and read [how clients sign in](https://frontmcp.dev/learn/authenticating-clients).
+
+## Where things are
+
+| Path | What it holds |
+| --- | --- |
+| `mcp/` | The MCP server: tools, the widget, the resource, the prompt and the sample data |
+| `app/mcp/` | The route that answers MCP requests |
+| `app/api/chat/` | The shared chat |
+| `app/page.tsx`, `components/` | The page |
+| `lib/` | The chat limits, the browser-only path for a visitor's key, and the forms |
+| `tests/` | Tests for the server, and in `tests/e2e/` for the page |
+
+## License
+
+MIT

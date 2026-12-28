@@ -1,0 +1,124 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-*: initial;
+  --color-surface: light-dark(#ffffff, #1b1f26);
+  --color-raised: light-dark(#f6f7f9, #262b34);
+  --color-ink: light-dark(#23272f, #f6f7f9);
+  --color-muted: light-dark(#5e687e, #aab2c2);
+  --color-line: light-dark(#dde0e6, #3a4150);
+  --color-control: light-dark(#7d8799, #7d8799);
+  --color-accent: light-dark(#0a7266, #3dbdab);
+  --color-accent-strong: light-dark(#06584f, #63d1c1);
+  --color-accent-soft: light-dark(#e4f5f2, #1f3f3d);
+  --color-on-accent: light-dark(#ffffff, #0b1f1c);
+  --color-danger: light-dark(#a3312a, #f08e84);
+  --color-stage: light-dark(#0a7266, #0d3f3a);
+  --color-stage-line: light-dark(#2f8b80, #24605a);
+  --color-on-stage: #ffffff;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-code), ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+select,
+summary {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.stage :focus-visible {
+  outline-color: var(--color-on-stage);
+}
+
+@utility control {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-control);
+  border-radius: 8px;
+  background: var(--color-surface);
+  font-size: 16px;
+}
+
+select.control {
+  appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%237d8799' stroke-width='2'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-position: right 12px center;
+  background-repeat: no-repeat;
+  background-size: 16px;
+}
+
+@utility button-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 8px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 600;
+
+  &:hover:not(:disabled) {
+    background: var(--color-accent-strong);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+
+@utility button-plain {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--color-control);
+  border-radius: 8px;
+  font-weight: 600;
+
+  &:hover:not(:disabled) {
+    background: var(--color-raised);
+  }
+}
+
+@utility link {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .appear {
+    animation: appear 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+}
