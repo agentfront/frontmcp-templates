@@ -63,7 +63,7 @@ export function OwnKeyForm({ onReady, onBack }: { onReady: (key: OwnKey) => void
           <label className="font-semibold" htmlFor="key">
             {provider.name} API key
           </label>
-          <a className="link" href={provider.keyPage} target="_blank" rel="noreferrer">
+          <a className="link -my-1 py-1" href={provider.keyPage} target="_blank" rel="noreferrer">
             Get a key
           </a>
         </div>
