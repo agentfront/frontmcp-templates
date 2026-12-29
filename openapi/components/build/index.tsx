@@ -1,6 +1,4 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-
+import { readServerFile } from '@/lib/project-files';
 import { REPOSITORY } from '@/lib/site';
 import { sourceOfGuide } from '@/lib/source';
 
@@ -30,7 +28,7 @@ const WITH_TOOL = `import { PlacesNearbyTool } from './tools/places-nearby';
 
 /** The part of `mcp/server.ts` that turns openapi.json into tools. */
 function readApp(): string {
-  const server = readFileSync(join(process.cwd(), 'mcp/server.ts'), 'utf8');
+  const server = readServerFile('server.ts');
   return server.slice(server.indexOf('@App'), server.indexOf('let handler')).trim();
 }
 

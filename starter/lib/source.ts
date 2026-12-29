@@ -1,5 +1,4 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readGuideFile, readServerFile } from './project-files';
 
 export interface SourceFile {
   path: string;
@@ -15,10 +14,10 @@ const SHOWN_TOOLS: Record<string, string> = {
 /** The code of one of the server's tools, if the page may show it. */
 export function sourceOfTool(name: string): SourceFile | undefined {
   const file = SHOWN_TOOLS[name];
-  return file ? { path: `mcp/tools/${file}`, code: readFileSync(join(process.cwd(), 'mcp/tools', file), 'utf8').trim() } : undefined;
+  return file ? { path: `mcp/tools/${file}`, code: readServerFile(`tools/${file}`) } : undefined;
 }
 
 /** A tool the page teaches, with the path to save it at. */
 export function sourceOfGuide(file: string): SourceFile {
-  return { path: `mcp/tools/${file}`, code: readFileSync(join(process.cwd(), 'guide', file), 'utf8').trim() };
+  return { path: `mcp/tools/${file}`, code: readGuideFile(file) };
 }

@@ -106,6 +106,16 @@ test('shows the code of a tool, and teaches the next ones', async ({ page, conte
   await expect(page.getByRole('link', { name: /Cache/ })).toHaveAttribute('href', 'https://frontmcp.dev/reference/plugins/cache');
 });
 
+test('answers AI apps on an older MCP version', async ({ request }) => {
+  const params = { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'older-app', version: '1.0.0' } };
+  const response = await request.post('/mcp', {
+    headers: { accept: 'application/json, text/event-stream' },
+    data: { jsonrpc: '2.0', id: 1, method: 'initialize', params },
+  });
+  expect(response.status()).toBe(200);
+  expect(await response.text()).toContain('serverInfo');
+});
+
 test('works with the keyboard alone', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('tab', { name: 'Call a tool' }).focus();

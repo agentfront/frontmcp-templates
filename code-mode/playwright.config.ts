@@ -1,14 +1,16 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const url = 'http://localhost:4320';
+const { BASE_URL, PORT = '4320' } = process.env;
+const localUrl = `http://localhost:${PORT}`;
 
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
-  use: { baseURL: url, trace: 'retain-on-failure' },
+  use: { baseURL: BASE_URL || localUrl, trace: 'retain-on-failure' },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], channel: 'chromium' } },
     { name: 'phone', use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, hasTouch: true } },
   ],
-  webServer: { command: 'npm run start -- -p 4320', url, reuseExistingServer: !process.env.CI },
+  // With BASE_URL the tests run against that address, and start no server
+  webServer: BASE_URL ? undefined : { command: `npm run start -- --port ${PORT}`, url: localUrl, reuseExistingServer: !process.env.CI },
 });

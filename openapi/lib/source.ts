@@ -1,9 +1,7 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-
 import spec from '@/openapi.json';
 
 import { listOperations } from './api-operations';
+import { readGuideFile } from './project-files';
 
 export interface SourceFile {
   path: string;
@@ -21,5 +19,5 @@ export function sourceOfTool(toolName: string): SourceFile | undefined {
 
 /** The tool the page teaches, with the path to save it at. */
 export function sourceOfGuide(file: string): SourceFile {
-  return { path: `mcp/tools/${file}`, code: readFileSync(join(process.cwd(), 'guide', file), 'utf8').trim() };
+  return { path: `mcp/tools/${file}`, code: readGuideFile(file) };
 }
