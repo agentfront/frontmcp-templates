@@ -33,6 +33,10 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
     // Open to anyone. Add sign-in before private data: https://frontmcp.dev/learn/authenticating-clients
     auth: { mode: 'public' },
     http: { entryPath: '/mcp' },
+    // The same on your computer as on Vercel: every request stands on its own
+    transport: { protocol: 'stateless-api' },
+    // Rate limits count per instance. Set `redis` to count them across all instances
+    storage: { memory: 'acknowledged' },
   }).catch((error: unknown) => {
     handler = undefined;
     throw error;

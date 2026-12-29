@@ -23,7 +23,13 @@ export async function POST(request: Request) {
   const messages = await readChatMessages(request);
   if (!messages) return refuse(400, `Send a question of up to ${MAX_MESSAGE_LENGTH.toLocaleString('en-US')} characters.`);
 
-  const reached = await takeMessage(countInRedis(Redis.fromEnv()), visitorOf(request));
+  let reached;
+  try {
+    reached = await takeMessage(countInRedis(Redis.fromEnv()), visitorOf(request));
+  } catch (error) {
+    console.error('the chat limits could not be read', error);
+    return refuse(503, 'The shared chat is not available right now. Use your own key.');
+  }
   if (reached) {
     const wait = formatWait(reached.retryAfterSeconds);
     return refuse(429, `The shared chat allows ${reached.label}. It starts again in ${wait}.`, {
