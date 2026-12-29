@@ -1,4 +1,4 @@
-import type { ToolTransform } from '@frontmcp/adapters';
+import type { ToolTransform } from '@frontmcp/adapter-openapi';
 
 import { freeRoomsWidget } from './widgets/free-rooms';
 

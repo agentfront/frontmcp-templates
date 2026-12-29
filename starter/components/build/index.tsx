@@ -21,7 +21,7 @@ const CACHED_TOOL = `@Tool({
   cache: { ttl: 60 },
 })`;
 
-const ADAPTER = `import { OpenapiAdapter } from '@frontmcp/adapters';
+const ADAPTER = `import { OpenapiAdapter } from '@frontmcp/adapter-openapi';
 
 @App({
   id: 'shipping',
@@ -72,7 +72,7 @@ export function Build() {
               { path: 'mcp/tools/find-orders.ts', code: CACHED_TOOL },
             ],
             adapter: [
-              { path: 'Terminal', code: `npm install @frontmcp/adapters@${version}` },
+              { path: 'Terminal', code: `npm install @frontmcp/adapter-openapi@${version}` },
               { path: 'mcp/server.ts', code: ADAPTER },
             ],
           }}

@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 
-import { OpenapiAdapter } from '@frontmcp/adapters';
+import { OpenapiAdapter } from '@frontmcp/adapter-openapi';
 import { App, FrontMcpInstance, type WebFetchHandler } from '@frontmcp/sdk';
 
 import spec from '../openapi.json';

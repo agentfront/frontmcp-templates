@@ -5,7 +5,7 @@ export function writeOperationsFile(ticked: Pick<ApiOperation, 'id' | 'toolName'
   const hasWidget = ticked.some(({ id }) => id === 'findFreeRooms');
   const lines = ticked.map(({ id, toolName }) => `  ${id}: { name: '${toolName}'${id === 'findFreeRooms' ? ', ui: freeRoomsWidget' : ''} },`);
   return [
-    "import type { ToolTransform } from '@frontmcp/adapters';",
+    "import type { ToolTransform } from '@frontmcp/adapter-openapi';",
     '',
     ...(hasWidget ? ["import { freeRoomsWidget } from './widgets/free-rooms';", ''] : []),
     '/** The operations the model may use. The rest are not tools. */',

@@ -40,7 +40,7 @@ npm run build && npm run test:e2e   # the page, on a desktop and a phone size
 3. Name the operations you want in `mcp/operations.ts`, by their `operationId`:
 
 ```ts
-import type { ToolTransform } from '@frontmcp/adapters';
+import type { ToolTransform } from '@frontmcp/adapter-openapi';
 
 import { freeRoomsWidget } from './widgets/free-rooms';
 
