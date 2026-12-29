@@ -12,9 +12,17 @@ import { parseArgs } from 'node:util';
 const ROOT = join(import.meta.dirname, '..');
 const HOSTS = ['vercel', 'cloudflare'];
 const { FORCE_COLOR: _color, ...inherited } = process.env;
-const environment = { ...inherited, CI: '1', PORT: process.env.PORT ?? String(await findFreePort()), WRANGLER_SEND_METRICS: 'false', NEXT_TELEMETRY_DISABLED: '1' };
+const port = process.env.PORT ?? String(await findFreePort());
 
 const { template, host, frontmcp, chrome } = readCommand();
+const environment = {
+  ...inherited,
+  CI: '1',
+  PORT: port,
+  TEST_PORT: port,
+  WRANGLER_SEND_METRICS: 'false',
+  NEXT_TELEMETRY_DISABLED: '1',
+};
 const source = host === 'cloudflare' ? join(ROOT, 'cloudflare', template) : join(ROOT, template);
 if (!existsSync(join(source, 'package.json'))) stop(`There is no ${host} version of ${template}.`);
 

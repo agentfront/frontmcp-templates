@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const port = Number(process.env.TEST_PORT ?? 4320);
+const { BASE_URL, TEST_PORT = '4320' } = process.env;
+const port = Number(TEST_PORT);
 const [url, lockedUrl] = [`http://localhost:${port}`, `http://localhost:${port + 1}`];
 const phone = { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, hasTouch: true };
 
@@ -17,11 +18,12 @@ const serve = (at: string, env: Record<string, string>) => ({
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
-  use: { baseURL: url, trace: 'retain-on-failure' },
+  use: { baseURL: BASE_URL || url, trace: 'retain-on-failure' },
   projects: [
     { name: 'desktop', testMatch: 'page.spec.ts', use: { ...devices['Desktop Chrome'], channel: 'chromium' } },
     { name: 'phone', testMatch: 'page.spec.ts', use: phone },
-    { name: 'password', testMatch: 'password.spec.ts', use: { ...devices['Desktop Chrome'], channel: 'chromium', baseURL: lockedUrl } },
+    ...(BASE_URL ? [] : [{ name: 'password', testMatch: 'password.spec.ts', use: { ...devices['Desktop Chrome'], channel: 'chromium', baseURL: lockedUrl } }]),
   ],
-  webServer: [serve(url, {}), serve(lockedUrl, { APPROVER_PASSWORD })],
+  // With BASE_URL the tests run against that address, and start no server
+  webServer: BASE_URL ? undefined : [serve(url, {}), serve(lockedUrl, { APPROVER_PASSWORD })],
 });
