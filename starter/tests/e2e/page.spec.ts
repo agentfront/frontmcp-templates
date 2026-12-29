@@ -86,6 +86,26 @@ test("sends a visitor's own key to the provider, and never to this site", async 
   expect(await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }, document.cookie]))).not.toContain(FAKE_KEY);
 });
 
+test('shows the code of a tool, and teaches the next ones', async ({ page, context, isMobile }) => {
+  await page.goto('/');
+  await page.getByRole('tab', { name: 'Code', exact: true }).click();
+  await expect(page.getByRole('tabpanel', { name: 'Code', exact: true })).toContainText("name: 'track_order'");
+
+  await page.getByRole('tab', { name: /Write your first tool/ }).click();
+  const step = page.getByRole('tabpanel', { name: /Write your first tool/ });
+  await expect(step).toContainText("name: 'cancel_order'");
+  if (!isMobile) {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await step.getByRole('button', { name: 'Copy mcp/tools/cancel-order.ts' }).click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('export class CancelOrderTool');
+  }
+
+  await page.getByRole('tab', { name: /Write your first tool/ }).focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('tabpanel', { name: /Write your second tool/ })).toContainText("name: 'count_orders'");
+  await expect(page.getByRole('link', { name: /Cache/ })).toHaveAttribute('href', 'https://frontmcp.dev/reference/plugins/cache');
+});
+
 test('works with the keyboard alone', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('tab', { name: 'Call a tool' }).focus();

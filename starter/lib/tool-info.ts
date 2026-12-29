@@ -1,6 +1,8 @@
 import { MCP_APP_MIME_TYPE, type ListToolsResult } from '@ai-sdk/mcp';
 import type { DynamicToolUIPart } from 'ai';
 
+import type { SourceFile } from './source';
+
 export interface ToolField {
   name: string;
   description?: string;
@@ -18,6 +20,8 @@ export interface ToolInfo {
   description?: string;
   fields: ToolField[];
   widgetUri?: string;
+  /** The file the tool is in, if the page shows it. */
+  source?: SourceFile;
 }
 
 interface FieldSchema {

@@ -52,7 +52,7 @@ export function Workbench({ tools, sharedChat }: { tools: ToolInfo[]; sharedChat
         Call every tool.
         <span className="block">See what the chat sees.</span>
       </h2>
-      <p className="lead">Pick a tool on the left, or let an AI pick it. On the right is what ChatGPT or Claude shows for the answer.</p>
+      <p className="lead">Pick a tool on the left, or let an AI pick it. On the right is what ChatGPT or Claude shows, and the code behind it.</p>
       <div className="mt-12 grid lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)] lg:items-start">
         <div className="card relative z-10 flex min-w-0 flex-col p-4 sm:p-6 lg:mt-10 lg:-mr-10">
           <Tabs<Mode>
@@ -69,7 +69,7 @@ export function Workbench({ tools, sharedChat }: { tools: ToolInfo[]; sharedChat
           />
         </div>
         <div ref={stage} className="glow-panel min-w-0 p-3.5 sm:p-8 max-lg:mt-4 lg:py-10 lg:pr-10 lg:pl-20">
-          <Stage call={call} elapsed={elapsed} />
+          <Stage call={call} elapsed={elapsed} source={tools.find(({ name }) => name === call?.toolName)?.source} />
         </div>
       </div>
     </section>

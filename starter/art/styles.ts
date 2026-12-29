@@ -72,6 +72,8 @@ export const artCss = `
 .art .light { fill: var(--art-warm); opacity: 0.7; }
 .art .ground { fill: var(--art-line); opacity: 0.4; }
 .art .slot-ring { fill: none; stroke: var(--art-teal); stroke-width: 1.6; stroke-dasharray: 4 4; }
+.art .glyph { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.art .glyph.dark { stroke: var(--art-ink); }
 .art .plus { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; }
 .art .screen { fill: light-dark(#23272f, #14171c); stroke: var(--art-line); stroke-width: 1.2; stroke-linejoin: round; }
 .art .code-line { fill: none; stroke: light-dark(#3dbdab, #3dbdab); stroke-width: 3; stroke-linecap: round; }

@@ -14,7 +14,8 @@ There is nothing to fill in. When the deployment is ready, open the page, call a
 - **A widget.** Claude and ChatGPT draw the answer of `track_order` as the way from the shop to the front door, instead of text.
 - **A resource and a prompt**, so you can see how both are written.
 - **A page** that starts with a small story: a question, the server's real answer, and a parcel that moves to where the answer says.
-- **A form for every tool**, with the answer as the widget and as JSON.
+- **A form for every tool**, with the answer as the widget, as JSON, and the code behind it.
+- **The first steps in code**: run it, two tools to add, a plugin and an adapter.
 - **A chat** that uses your tools, on the visitor's own key or on yours.
 - **Tests** for the server and the page.
 
@@ -42,20 +43,48 @@ Create `mcp/tools/cancel-order.ts`:
 ```ts
 import { Tool, ToolContext, z } from '@frontmcp/sdk';
 
+import { orders } from '@/mcp/orders';
+
 @Tool({
   name: 'cancel_order',
-  description: 'Cancel an order that is not shipped yet',
-  inputSchema: { id: z.string().describe('Order number') },
+  description: 'Cancel an order. Use it only when the customer asks for it.',
+  inputSchema: { id: z.string().describe('Order number, four digits') },
   annotations: { destructiveHint: true },
 })
 export class CancelOrderTool extends ToolContext {
   async execute({ id }: { id: string }) {
-    return { id, cancelled: true };
+    const order = orders.find((candidate) => candidate.id === id);
+    if (!order) this.fail(`There is no order ${id}. Call find_orders to see the orders there are.`);
+    // Cancel it in your own system here
+    return `Order ${id} is cancelled. ${order.customer} gets the money back.`;
   }
 }
 ```
 
-Add `CancelOrderTool` to `tools` in `mcp/server.ts`. It is now on the page and in every connected AI app.
+Import `CancelOrderTool` in `mcp/server.ts`, and add it to `tools`. It is now on the page and in every connected AI app.
+
+The page teaches a second tool too, one that draws its answer. Both are in `guide/`, and a test runs them.
+
+## Add a plugin or an adapter
+
+A plugin gives your tools something new, like a cache or a memory. An adapter makes tools out of something you already have, like an API. Each is its own package, and needs the same version as `@frontmcp/sdk`:
+
+```bash
+npm install --save-exact @frontmcp/plugin-cache@"$(npm pkg get dependencies.@frontmcp/sdk | tr -d '"')"
+```
+
+```ts
+import { CachePlugin } from '@frontmcp/plugin-cache';
+
+@App({
+  id: 'orders',
+  name: 'Orders',
+  tools: [TrackOrderTool, FindOrdersTool],
+  plugins: [CachePlugin.init({ type: 'memory', keyByIdentity: false })],
+})
+```
+
+Then `cache: { ttl: 60 }` in a `@Tool` keeps its answers for a minute. The server is open to anyone, so add sign-in before you give an adapter a key that matters. The page shows the adapter for OpenAPI the same way, and links to [every plugin](https://frontmcp.dev/reference/plugins) and the [OpenAPI adapter](https://frontmcp.dev/reference/adapters/openapi).
 
 ## Make the page yours
 
@@ -99,6 +128,7 @@ The server is open to anyone who has its address. That is fine for sample orders
 | `app/mcp/` | The route that answers MCP requests |
 | `app/api/chat/` | The shared chat |
 | `app/page.tsx`, `components/` | The page |
+| `guide/` | The two tools the page teaches |
 | `art/` | The drawings of the page and the widget |
 | `lib/` | The chat limits, the browser-only path for a visitor's key, and the forms |
 | `tests/` | Tests for the server, and in `tests/e2e/` for the page |

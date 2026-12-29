@@ -11,6 +11,8 @@ An MCP server built with FrontMCP 2, inside a Next.js app. The server is in `mcp
 - A widget's page is compiled when the server starts, so it holds no data. It reads each answer from the `tool:result` event, and writes it with `textContent`, never `innerHTML`.
 - The widget and the page share the drawings in `art/`. They are functions that return SVG, with no outside input: never put a tool's answer in them.
 - Keep `serverExternalPackages: ['@frontmcp/sdk']` in `next.config.ts`. Without it, the build fails.
+- The page shows the code of the tools listed in `lib/source.ts`, to everyone. Don't add a tool whose code is private.
+- FrontMCP packages must all have the same version. Install a plugin or an adapter with the version of `@frontmcp/sdk`.
 - A visitor's own AI key stays in the browser. Never send it to a route of this app, and never store or log it.
 - The shared chat costs money. Count every message with `takeMessage` before you call a model.
 

@@ -3,15 +3,17 @@
 import type { CallToolResult } from '@ai-sdk/mcp';
 import { useState } from 'react';
 
+import type { SourceFile } from '@/lib/source';
 import type { ToolCall } from '@/lib/tool-info';
 
+import { CodeFile } from './code-file';
 import { Tabs } from './tabs';
 import { Widget, WidgetPlaceholder } from './widget';
 
-type View = 'widget' | 'json';
+type View = 'widget' | 'json' | 'code';
 
 /** A chat window with one tool call in it: as the widget a chat draws, and as the JSON the model reads. */
-export function Stage({ call, elapsed }: { call?: ToolCall; elapsed?: number }) {
+export function Stage({ call, elapsed, source }: { call?: ToolCall; elapsed?: number; source?: SourceFile }) {
   const [view, setView] = useState<View>('widget');
   const isRunning = !call || call.state === 'input-available';
   const hasFailed = call?.state === 'output-error' || (call?.output as CallToolResult | undefined)?.isError === true;
@@ -49,6 +51,17 @@ export function Stage({ call, elapsed }: { call?: ToolCall; elapsed?: number }) 
             tabs={[
               { id: 'widget', name: 'Widget', panel: <Answer call={call} /> },
               { id: 'json', name: 'JSON', panel: <Json value={call?.output ?? call?.errorText ?? null} /> },
+              {
+                id: 'code',
+                name: 'Code',
+                panel: source ? (
+                  <div className="min-w-0 self-start [&_pre]:max-h-[31rem]">
+                    <CodeFile {...source} />
+                  </div>
+                ) : (
+                  <p className="px-6 py-8 text-center text-muted">The code of this tool is not shown here. It is in mcp/tools.</p>
+                ),
+              },
             ]}
           />
         </div>

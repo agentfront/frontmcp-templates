@@ -1,16 +1,17 @@
 import { BotIdClient } from 'botid/client';
 
+import { Build } from '@/components/build';
 import { Connect } from '@/components/connect';
 import { Logo } from '@/components/logo';
-import { MakeItYours } from '@/components/make-it-yours';
 import { Story } from '@/components/story';
 import { Workbench } from '@/components/workbench';
 import { HAS_BOT_CHECK, isSharedChatOn } from '@/lib/chat-limits';
 import { describeTools } from '@/lib/server-tools';
 import { DEPLOY, DOCS, REPOSITORY } from '@/lib/site';
+import { sourceOfTool } from '@/lib/source';
 
 export default async function Page() {
-  const tools = await describeTools();
+  const tools = (await describeTools()).map((tool) => ({ ...tool, source: sourceOfTool(tool.name) }));
   const sharedChat = isSharedChatOn();
 
   return (
@@ -36,7 +37,7 @@ export default async function Page() {
       <main>
         <Story />
         <Workbench tools={tools} sharedChat={sharedChat} />
-        <MakeItYours />
+        <Build />
         <Connect />
       </main>
       <footer className="flex flex-wrap gap-x-6 border-t border-line px-4 py-3 text-[15px] text-muted sm:px-6">

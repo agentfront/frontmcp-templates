@@ -78,7 +78,7 @@ export function town(): string {
   <radialGradient id="art-pool-violet"><stop offset="0" class="stop-violet" stop-opacity=".14"/><stop offset="1" class="stop-violet" stop-opacity="0"/></radialGradient>
   <radialGradient id="art-shadow"><stop offset="0" class="stop-line" stop-opacity=".95"/><stop offset=".6" class="stop-line" stop-opacity=".45"/><stop offset="1" class="stop-line" stop-opacity="0"/></radialGradient>
   <pattern id="art-grid" width="56" height="28" patternUnits="userSpaceOnUse" x="4" y="6"><path class="gridline" d="M0 14L28 0L56 14L28 28Z"/></pattern>
-  <radialGradient id="art-fade" cx=".62" cy=".5" r=".6"><stop offset=".25" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
+  <radialGradient id="art-fade" cx=".54" cy=".5" r=".46"><stop offset=".25" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
   <mask id="art-grid-mask"><rect width="1360" height="800" fill="url(#art-fade)"/></mask>
 </defs>
 <rect width="1360" height="800" fill="url(#art-grid)" mask="url(#art-grid-mask)"/>
