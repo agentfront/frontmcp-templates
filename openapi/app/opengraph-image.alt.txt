@@ -1,0 +1,1 @@
+A crane carries crates named after API operations across the water, from a hotel to an MCP server. The crates for booking and cancelling stay behind. Text: Your API, now in every AI chat

@@ -1,0 +1,46 @@
+{
+  "name": "frontmcp-openapi",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.129",
+    "@ai-sdk/google": "^4.0.149",
+    "@ai-sdk/mcp": "^2.0.122",
+    "@ai-sdk/openai": "^4.0.145",
+    "@ai-sdk/react": "^4.0.217",
+    "@frontmcp/adapters": "2.0.0-rc.3",
+    "@frontmcp/sdk": "2.0.0-rc.3",
+    "@openrouter/ai-sdk-provider": "^3.1.0",
+    "@upstash/redis": "^1.41.1",
+    "ai": "^7.1.21",
+    "botid": "^1.5.17",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "reflect-metadata": "^0.2.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

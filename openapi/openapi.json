@@ -1,0 +1,435 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Harbor Hotel API",
+    "version": "1.0.0",
+    "description": "A sample API with made-up rooms and bookings. It lives in app/api/hotel."
+  },
+  "servers": [
+    {
+      "url": "/api/hotel"
+    }
+  ],
+  "paths": {
+    "/rooms/free": {
+      "get": {
+        "operationId": "findFreeRooms",
+        "summary": "Find free rooms",
+        "description": "Find the rooms that are free on a night, with their price. Use it when someone wants a room.",
+        "parameters": [
+          {
+            "name": "night",
+            "in": "query",
+            "required": true,
+            "description": "Day of the week",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Monday",
+                "Tuesday",
+                "Wednesday",
+                "Thursday",
+                "Friday",
+                "Saturday",
+                "Sunday"
+              ],
+              "examples": [
+                "Friday"
+              ]
+            }
+          },
+          {
+            "name": "guests",
+            "in": "query",
+            "description": "How many people will sleep in it",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 6
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The free rooms, cheapest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "night",
+                    "rooms"
+                  ],
+                  "properties": {
+                    "night": {
+                      "type": "string"
+                    },
+                    "rooms": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Room"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rooms/{roomId}": {
+      "get": {
+        "operationId": "getRoom",
+        "summary": "Get a room",
+        "description": "Get one room: its price, how many people it sleeps, and what is in it.",
+        "parameters": [
+          {
+            "name": "roomId",
+            "in": "path",
+            "required": true,
+            "description": "The room's id",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "attic",
+                "garden",
+                "harbor",
+                "library",
+                "studio",
+                "tower"
+              ],
+              "examples": [
+                "attic"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The room",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Room"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such room",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bookings/{bookingId}": {
+      "get": {
+        "operationId": "getBooking",
+        "summary": "Get a booking",
+        "description": "Get one booking by its number.",
+        "parameters": [
+          {
+            "name": "bookingId",
+            "in": "path",
+            "required": true,
+            "description": "Booking number, like B-204",
+            "schema": {
+              "type": "string",
+              "pattern": "^B-\\d{3}$",
+              "examples": [
+                "B-204",
+                "B-205"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The booking",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Booking"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such booking",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "cancelBooking",
+        "summary": "Cancel a booking",
+        "description": "Cancel a booking and refund the guest.",
+        "security": [
+          {
+            "hotelKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bookingId",
+            "in": "path",
+            "required": true,
+            "description": "Booking number, like B-204",
+            "schema": {
+              "type": "string",
+              "pattern": "^B-\\d{3}$",
+              "examples": [
+                "B-204"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The booking as it was",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Booking"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing or wrong",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such booking",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bookings": {
+      "post": {
+        "operationId": "createBooking",
+        "summary": "Book a room",
+        "description": "Book a room for a night.",
+        "security": [
+          {
+            "hotelKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "roomId",
+                  "night",
+                  "guest"
+                ],
+                "properties": {
+                  "roomId": {
+                    "type": "string",
+                    "description": "The room's id"
+                  },
+                  "night": {
+                    "type": "string",
+                    "enum": [
+                      "Monday",
+                      "Tuesday",
+                      "Wednesday",
+                      "Thursday",
+                      "Friday",
+                      "Saturday",
+                      "Sunday"
+                    ]
+                  },
+                  "guest": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "description": "Name for the booking"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new booking",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Booking"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing or wrong",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such room",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/guests": {
+      "get": {
+        "operationId": "listGuests",
+        "summary": "List the guests",
+        "description": "List every guest with their email address.",
+        "security": [
+          {
+            "hotelKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The guests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "email": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing or wrong",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "hotelKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-api-key"
+      }
+    },
+    "schemas": {
+      "Room": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "price",
+          "sleeps",
+          "has"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number",
+            "description": "Euros a night"
+          },
+          "sleeps": {
+            "type": "integer"
+          },
+          "has": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Booking": {
+        "type": "object",
+        "required": [
+          "id",
+          "guest",
+          "room",
+          "night"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "guest": {
+            "type": "string"
+          },
+          "room": {
+            "type": "string"
+          },
+          "night": {
+            "type": "string"
+          }
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

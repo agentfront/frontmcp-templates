@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Widget</title>
+    <style>
+      :root { color-scheme: light dark; }
+      html, body, iframe { margin: 0; width: 100%; height: 100%; border: 0; display: block; overflow: hidden; }
+    </style>
+  </head>
+  <body>
+    <script>
+      // Keeps a widget in a frame of its own origin, and passes messages between it and the page.
+      const host = window.parent;
+      let widget;
+      addEventListener('message', ({ source, origin, data }) => {
+        if (source === host && origin === location.origin) {
+          if (data?.method !== 'ui/notifications/sandbox-resource-ready') {
+            widget?.contentWindow.postMessage(data, '*');
+            return;
+          }
+          widget?.remove();
+          widget = document.createElement('iframe');
+          widget.title = 'Widget';
+          widget.setAttribute('sandbox', 'allow-scripts');
+          widget.srcdoc = data.params.html;
+          document.body.append(widget);
+        } else if (widget && source === widget.contentWindow) {
+          host.postMessage(data, location.origin);
+        }
+      });
+      host.postMessage({ jsonrpc: '2.0', method: 'ui/notifications/sandbox-proxy-ready', params: {} }, location.origin);
+    </script>
+  </body>
+</html>
