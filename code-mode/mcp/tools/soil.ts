@@ -5,9 +5,9 @@ import { fieldInput, missing, READ_ONLY } from './shared';
 
 @Tool({
   name: 'get_soil_moisture',
-  description: 'Read the soil moisture of one field, in percent, for each of the last 24 hours.',
+  description: 'Read the soil moisture of one field, in percent, every 15 minutes of the last day.',
   inputSchema: fieldInput,
-  outputSchema: { fieldId: z.string(), readings: z.array(z.object({ hour: z.number(), percent: z.number() })) },
+  outputSchema: { fieldId: z.string(), readings: z.array(z.object({ time: z.string(), percent: z.number() })) },
   annotations: READ_ONLY,
 })
 class GetSoilMoistureTool extends ToolContext {

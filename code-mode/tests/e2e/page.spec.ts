@@ -15,7 +15,7 @@ test('answers a question both ways, and counts the real calls', async ({ page })
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^\d+ tools\. One script\.$/);
-  await expect(verdict(page)).toContainText('19 calls became 3');
+  await expect(verdict(page)).toContainText('19 calls became 3, and the model read 65% less');
   await expect(costOf(page, 'One by one')).toContainText('19');
   await expect(costOf(page, 'With one script')).toContainText('3');
   await expect(page.locator('.scene')).toHaveAttribute('data-lit', 'F-1 F-6 F-8 F-12');
@@ -23,21 +23,27 @@ test('answers a question both ways, and counts the real calls', async ({ page })
   expect(calls['/mcp']).toBe(3 + 1); // The workbench opens with a script of its own
 });
 
-test('says when the usual way is the better one', async ({ page }) => {
+test('piles up what the model reads, one pile for each way', async ({ page }) => {
+  const sheetsOf = (way: string) => page.locator(`.pile.${way} > g`).count();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await page.getByRole('button', { name: 'How full is the water tank?' }).click();
-  await expect(verdict(page)).toContainText('the usual way wins');
+  await expect(verdict(page)).toContainText('19 calls became 3');
+  const [plain, code] = [await sheetsOf('plain'), await sheetsOf('code')];
+  expect(code).toBeGreaterThan(0);
+  expect(plain).toBeGreaterThan(code * 2);
+
   await page.getByRole('button', { name: 'What is this harvest worth?' }).click();
-  await expect(verdict(page)).toContainText('18 calls became 3, but the model read a little more');
+  await expect(verdict(page)).toContainText('18 calls became 3, and the model read');
 });
 
 test('flies, and a new question takes over from the one before', async ({ page }) => {
+  test.setTimeout(45_000);
   await page.goto('/');
   await expect(page.locator('.trail').nth(2)).toBeAttached({ timeout: 15_000 });
-  await page.getByRole('button', { name: 'How full is the water tank?' }).click();
-  await expect(verdict(page)).toContainText('the usual way wins', { timeout: 20_000 });
-  await expect(page.locator('.scene')).toHaveAttribute('data-lit', 'tank');
+  await page.getByRole('button', { name: 'Is there enough water for tonight?' }).click();
+  await expect(verdict(page)).toContainText('24 calls became 3', { timeout: 28_000 });
+  await expect(page.locator('.scene')).toHaveAttribute('data-lit', 'tank F-1 F-6 F-8 F-12');
+  await expect(page.locator('.story').getByRole('button', { name: 'One by one' })).toContainText('24');
 });
 
 test('runs a script, and shows the calls it made on the server', async ({ page }) => {

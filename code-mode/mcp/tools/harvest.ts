@@ -1,6 +1,6 @@
 import { Tool, ToolContext, z } from '@frontmcp/sdk';
 
-import { crops, fields, plotsOf, silos } from '../farm';
+import { crops, fields, silos, yieldOf } from '../farm';
 import { fieldInput, idInput, missing, READ_ONLY } from './shared';
 
 const silo = z.object({ id: z.string(), name: z.string(), crop: z.string(), tonnes: z.number(), capacityTonnes: z.number() });
@@ -20,16 +20,16 @@ class GetHarvestMonthTool extends ToolContext {
 }
 
 @Tool({
-  name: 'get_sample_plots',
-  description: 'Get what the sample plots of one field gave this season, in tonnes for each hectare. Their average is the best guess for the field.',
+  name: 'get_yield_map',
+  description: 'Get what the harvester weighed at 80 spots of one field this season, in tonnes for each hectare. Their average is the yield of the field.',
   inputSchema: fieldInput,
-  outputSchema: { fieldId: z.string(), plots: z.array(z.object({ plot: z.number(), tonnesPerHectare: z.number() })) },
+  outputSchema: { fieldId: z.string(), spots: z.array(z.object({ spot: z.number(), tonnesPerHectare: z.number() })) },
   annotations: READ_ONLY,
 })
-class GetSamplePlotsTool extends ToolContext {
+class GetYieldMapTool extends ToolContext {
   async execute({ fieldId }: { fieldId: string }) {
     const field = fields.find(({ id }) => id === fieldId) ?? this.fail(missing('field', fieldId, 'list_fields'));
-    return { fieldId, plots: plotsOf(field) };
+    return { fieldId, spots: yieldOf(field) };
   }
 }
 
@@ -73,4 +73,4 @@ class GetSiloTool extends ToolContext {
   }
 }
 
-export const harvestTools = [GetHarvestMonthTool, GetSamplePlotsTool, GetLastHarvestTool, ListSilosTool, GetSiloTool];
+export const harvestTools = [GetHarvestMonthTool, GetYieldMapTool, GetLastHarvestTool, ListSilosTool, GetSiloTool];

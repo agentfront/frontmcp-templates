@@ -2,7 +2,7 @@
 
 A TypeScript MCP server with 41 tools that a model doesn't have to read one by one. It searches for the tools it needs, then sends one script that calls them in a sandbox on your server. It runs in a Next.js app, and is built with [FrontMCP](https://frontmcp.dev).
 
-![A farm drawn from above: a drone carries one script from an AI chat, visits twelve fields, and brings back one answer](./app/opengraph-image.png)
+![A farm drawn from above: a drone brings one script from an AI chat to the server, and lines run from the server to twelve fields](./app/opengraph-image.png)
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fagentfront%2Ffrontmcp-templates%2Ftree%2Fmain%2Fcode-mode)
 
@@ -19,20 +19,25 @@ There is nothing to fill in. When the deployment is ready, open the page, ask th
 
 ## Is it better?
 
-It depends on the question. These are the numbers of the three questions on the page, on FrontMCP 2.0.0-rc.3:
+For questions that need many calls, yes. These are the numbers of the three questions on the page, on FrontMCP 2.0.0-rc.3:
 
 | Question | One by one | With one script |
 | --- | --- | --- |
-| Which fields need water tonight? | 19 calls, 19.6 KB | 3 calls, 17.5 KB |
-| What is this harvest worth? | 18 calls, 14.9 KB | 3 calls, 16.4 KB |
-| How full is the water tank? | 1 call, 10.3 KB | 3 calls, 11.7 KB |
+| Which fields need water tonight? | 19 calls, 12,400 tokens | 3 calls, 4,400 tokens |
+| What is this harvest worth? | 18 calls, 11,600 tokens | 3 calls, 4,100 tokens |
+| Is there enough water for tonight? | 24 calls, 12,600 tokens | 3 calls, 5,200 tokens |
 
 - **Many calls become three.** Searching and describing are two of them, and the script is the third. It makes the other calls on the server.
-- **The model does not always read less.** What `codecall.describe` answers can be larger than the answers it saves. The script wins when tools answer with long lists, like a day of sensor readings.
-- **For one small lookup, the usual way is better.** Skip Code Mode when your server has a handful of tools.
+- **Long answers stay on the server.** A soil probe sends 96 readings a day. The script averages them, and the model never sees them.
 - **More tools cost nothing up front.** The list a model reads first stays at seven tools, whatever you add behind it.
+- **For one small lookup, the usual way is better.** It takes one call instead of three. Skip Code Mode when your server has a handful of tools with short answers.
 
-How it is counted: a call is one tool call that the client sends. What the model reads is the name, description and input schema of every listed tool, and the text of every answer, as JSON in UTF-8 bytes. Bytes are not tokens. The calls are the ones a careful model needs, written down in `lib/questions.ts`: no model runs, so nothing here says how well one writes scripts. A model can also send several calls at once, so 19 calls don't have to be 19 turns.
+How it is counted:
+
+- **Calls** are the tool calls that the client sends.
+- **Tokens** are what the model reads: the name, description and input schema of every listed tool, and the text of every answer. Each is counted once, at about 4 characters a token. A chat app sends earlier answers again on every turn, which makes the usual way cost more than this.
+- **A real tokenizer** finds a bigger difference. OpenAI's `o200k_base` counts 16,900 and 4,500 tokens for the first question, because lists of numbers take more tokens than text.
+- **No model runs here.** The calls are the ones a careful model needs, written down in `lib/questions.ts`, so nothing here says how well a model writes scripts. A model can also send several calls at once, so 19 calls don't have to be 19 turns.
 
 ## Run it
 

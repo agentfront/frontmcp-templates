@@ -1,1 +1,1 @@
-41 tools, one script. A farm drawn from above: a drone with a script flies one round over the fields, from an MCP server.
+41 tools, one script. A farm drawn from above: a drone brings a script from a person with an AI chat to an MCP server, and lines run from the server to twelve fields.

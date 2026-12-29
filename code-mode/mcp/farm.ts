@@ -36,17 +36,21 @@ export const fields: Field[] = [
   { id: 'F-12', name: 'Orchard', crop: 'lentils', hectares: 4, moisture: 15, soil: 'sand' },
 ];
 
-const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
-const swing = (hour: number, size: number) => Math.round(Math.cos(((hour - 4) / 24) * 2 * Math.PI) * size * 10) / 10;
+const round = (value: number) => Math.round(value * 100) / 100;
+const clock = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 
-/** What the sensor of a field read in each of the last 24 hours. */
-export const moistureOf = (field: Field) => HOURS.map((hour) => ({ hour, percent: field.moisture + swing(hour, 1.5) }));
+/** What the probe of a field sent in the last day: one reading every 15 minutes, a little wetter before dawn. */
+export const moistureOf = (field: Field) =>
+  Array.from({ length: 96 }, (_, index) => {
+    const swing = 1.5 * Math.cos(((index - 16) / 96) * 2 * Math.PI);
+    return { time: clock(index * 15), percent: round(field.moisture + swing) };
+  });
 
-/** What eight sample plots of a field gave, in tonnes for each hectare. */
-export const plotsOf = (field: Field) =>
-  Array.from({ length: 8 }, (_, plot) => {
-    const share = 1 + (((plot * 3) % 8) - 3.5) / 50;
-    return { plot: plot + 1, tonnesPerHectare: Math.round(crops[field.crop].tonnesPerHectare * share * 100) / 100 };
+/** What the harvester weighed at 80 spots of a field, in tonnes for each hectare. */
+export const yieldOf = (field: Field) =>
+  Array.from({ length: 80 }, (_, index) => {
+    const share = 1 + (((index * 7) % 80) - 39.5) / 400;
+    return { spot: index + 1, tonnesPerHectare: round(crops[field.crop].tonnesPerHectare * share) };
   });
 
 export const nights = [

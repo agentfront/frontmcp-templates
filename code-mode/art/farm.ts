@@ -7,6 +7,10 @@ const [LEFT, TOP, SCALE] = [836, 164, 0.93];
 const FARM = { width: 556, depth: 404, height: 16 };
 const FIELD = { size: 82, gap: 10, x: 154, y: 66 };
 const CHAT: Point = [272, 572];
+const CHAT_PLATE = { width: 246, depth: 118, height: 12 };
+const SHEET = { width: 34, depth: 26, height: 3 };
+/** Where the model's two piles of paper stand on its plate: what it read one by one, and with the script. */
+const PILES = { plain: [142, 22], code: [202, 22] } as const;
 
 export interface Plot {
   id: string;
@@ -39,13 +43,38 @@ export const plotSpot = (index: number) => {
   return toScreen([x + FIELD.size / 2, y + FIELD.size / 2, 40]);
 };
 
+const AISLE = 146;
+const SERVER_DOOR = [AISLE - 16, 322] as const;
+/** The way of a call on the ground: from the server along the aisle, and between the fields to the one it asks. It is drawn in `.routes`. */
+export const routeToPlot = (index: number) => {
+  const [x, y] = plotAt(index);
+  const lane = y + FIELD.size + FIELD.gap / 2;
+  const middle = x + FIELD.size / 2;
+  return [SERVER_DOOR, [AISLE, SERVER_DOOR[1]] as const, [AISLE, lane] as const, [middle, lane] as const, [middle, y + FIELD.size / 2, 8] as const].map(project);
+};
+export const ROUTES = {
+  weather: [SERVER_DOOR, [AISLE, SERVER_DOOR[1]] as const, [AISLE, 60] as const, [90, 60] as const].map(project),
+  tank: [SERVER_DOOR, [AISLE, SERVER_DOOR[1]] as const, [AISLE, 184] as const, [124, 184] as const].map(project),
+};
+
+/** Puts a pile in the drawing, and one sheet of paper on it. */
+export const pilePlace = (way: keyof typeof PILES) => {
+  const [x, y] = PILES[way];
+  return `translate(${toScreen([CHAT[0] + x, CHAT[1] + y, CHAT_PLATE.height]).join(' ')}) scale(${SCALE})`;
+};
+export const sheet = (index: number) => {
+  const slip = [0, 1, -1, 0.5][index % 4]!;
+  return place([slip, -slip, index * SHEET.height], box(SHEET.width, SHEET.depth, SHEET.height), onTop(SHEET.height, '<path class="ink-lines" d="M6 7H28M6 12H24M6 17H27"/>'));
+};
+export const topOfPile = (sheets: number) => project([SHEET.width / 2, SHEET.depth / 2, sheets * SHEET.height]);
+
 /** A place of the drawing, as shares of its size, for a label on top of it. */
 export const share = ([left, top]: readonly [number, number]) => ({
   left: `${((left / SCENE.width) * 100).toFixed(2)}%`,
   top: `${((top / SCENE.height) * 100).toFixed(2)}%`,
 });
-export const QUESTION = share(toScreen([CHAT[0] + 142, CHAT[1] + 74, 104]));
-export const ANSWER = share(toScreen([CHAT[0] + 142, CHAT[1] + 92, 50]));
+export const QUESTION = share(toScreen([CHAT[0] + 142, CHAT[1] + 74, 158]));
+export const ANSWER = share(toScreen([CHAT[0] + 280, CHAT[1] + 26, 26]));
 
 function plot({ id, crop, name }: Plot, index: number): string {
   const { size } = FIELD;
@@ -80,9 +109,11 @@ const laptop = () =>
 
 const ROTORS = [[-19, -7], [19, -7], [-19, 7], [19, 7]] as const;
 
-/** The drone, seen from above and in front. In script mode it carries the script. */
+const load = (name: string) => `<g class="load ${name}"><path class="sheet" d="M-13 14L9 9L15 34L-7 39Z"/><path class="sheet-line" d="M-7 19l11 -2.6M-5.6 25l14 -3.2M-4.2 31l9 -2.1"/></g>`;
+
+/** The drone, seen from above and in front. `data-load` says what it carries: the script, or an answer. */
 export const drone = () =>
-  `<g transform="scale(1.45)"><ellipse class="drone-shadow" cy="62" rx="24" ry="9"/>${ROTORS.map(([x, y]) => `<path class="drone-arm" d="M0 0L${x} ${y - 4}"/>`).join('')}<g transform="translate(0 4)">${place([-9, -9, -4], box(18, 18, 9, 'teal'))}</g>${ROTORS.map(([x, y]) => `<ellipse class="rotor" cx="${x}" cy="${y - 7}" rx="12" ry="4.6"/>`).join('')}<g class="payload"><path class="sheet" d="M-13 14L9 9L15 34L-7 39Z"/><path class="sheet-line" d="M-7 19l11 -2.6M-5.6 25l14 -3.2M-4.2 31l9 -2.1"/></g></g>`;
+  `<g transform="scale(1.45)"><ellipse class="drone-shadow" cy="62" rx="24" ry="9"/><g class="tilt"><g class="bob">${ROTORS.map(([x, y]) => `<path class="drone-arm" d="M0 0L${x} ${y - 4}"/>`).join('')}<g transform="translate(0 4)">${place([-9, -9, -4], box(18, 18, 9, 'teal'))}</g>${ROTORS.map(([x, y]) => `<g transform="translate(${x} ${y - 7})"><ellipse class="rotor" rx="12" ry="4.6"/><path class="blade" d="M-11 0H11"/></g>`).join('')}${load('script')}${load('answer')}</g></g></g>`;
 
 export function farm(plots: Plot[]): string {
   const { width, depth, height } = FARM;
@@ -108,6 +139,7 @@ export function farm(plots: Plot[]): string {
     ${place([420, 28], silo('blue'))}
     ${place([500, 30], tree(0.9))}
     ${plots.map((_, index) => index).sort((one, other) => plotAt(one)[0] + plotAt(one)[1] - plotAt(other)[0] - plotAt(other)[1]).map((index) => plot(plots[index]!, index)).join('')}
+    <g class="routes"></g>
     ${place([80, 184], tank())}
     ${place([26, 262], `<g class="machine" transform="scale(.88)">${server()}</g>`)}
     ${place([252, 356], tractor())}
@@ -115,6 +147,6 @@ export function farm(plots: Plot[]): string {
     ${place([424, 380], tree(0.85))}
     ${place([528, 372], tree(0.8))}
   </g>
-  ${place(CHAT, plate(150, 118, 12, 18), onLeft(118, 12, '<text class="plate-text" x="18" y="10">AI CHAT</text>'), `<g transform="translate(0 -12)">${place([30, 20], laptop())}${place([104, 74], `<g class="asker">${person()}</g>`)}</g>`)}
+  ${place(CHAT, plate(CHAT_PLATE.width, CHAT_PLATE.depth, CHAT_PLATE.height, 18), onLeft(118, 12, '<text class="plate-text" x="18" y="10">AI CHAT</text>'), `<g transform="translate(0 -12)">${place([30, 20], laptop())}${place([104, 74], `<g class="asker">${person()}</g>`)}</g>`)}
 </g>`;
 }
