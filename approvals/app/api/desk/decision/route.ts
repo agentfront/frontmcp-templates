@@ -16,7 +16,7 @@ const refuse = (status: number, message: string) => NextResponse.json({ message 
 /** A person's yes or no. The cookie says whose desk it is. Nothing in the body can choose another one. */
 export async function POST(request: NextRequest) {
   if (!isFromThisSite(request)) return refuse(403, 'This request came from another site.');
-  const id = deskOfBrowser((name) => request.cookies.get(name)?.value);
+  const id = await deskOfBrowser((name) => request.cookies.get(name)?.value);
   if (!id) return refuse(401, 'Only the person at this desk can decide.');
   const desk = openDesk(id);
   if (!desk) return refuse(503, 'This deployment has no store, so nothing can be decided.');

@@ -6,6 +6,10 @@ export interface Store {
   /** The ledgers that changed last, newest first. */
   list(desk: string): Promise<string[]>;
   clear(desk: string): Promise<void>;
+  /** Remembers that an approver signed in, until these seconds are over. */
+  startSession(key: string, seconds: number): Promise<void>;
+  hasSession(key: string): Promise<boolean>;
+  endSession(key: string): Promise<void>;
 }
 
 /** The desk of a deployment with a password. Its ledgers stay. */

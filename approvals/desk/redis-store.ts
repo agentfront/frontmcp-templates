@@ -21,8 +21,10 @@ return redis.call('HMGET', KEYS[1], unpack(tickets))`;
 /** The ledgers of a desk, and the order in which they changed. */
 const keysOf = (desk: string) => [`refunds:{${desk}}:ledgers`, `refunds:{${desk}}:changed`];
 
+const sessionKeyOf = (key: string) => `refunds:session:${key}`;
+
 /** For a deployment, where every request may run on another machine. */
-export const redisStore = (redis: Pick<Redis, 'eval' | 'hget' | 'del'>): Store => ({
+export const redisStore = (redis: Pick<Redis, 'eval' | 'hget' | 'del' | 'set' | 'exists'>): Store => ({
   read: (desk, ticketId) => redis.hget<string>(keysOf(desk)[0]!, ticketId),
 
   async save(desk, ticketId, before, after) {
@@ -37,5 +39,15 @@ export const redisStore = (redis: Pick<Redis, 'eval' | 'hget' | 'del'>): Store =
 
   async clear(desk) {
     await redis.del(...keysOf(desk));
+  },
+
+  async startSession(key, seconds) {
+    await redis.set(sessionKeyOf(key), 1, { ex: seconds });
+  },
+
+  hasSession: async (key) => (await redis.exists(sessionKeyOf(key))) === 1,
+
+  async endSession(key) {
+    await redis.del(sessionKeyOf(key));
   },
 });

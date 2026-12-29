@@ -7,9 +7,10 @@ interface MemoryDesk {
 
 const MOST_DESKS = 1_000;
 
-// Next.js may load this file once for each route, and all of them need the same desks
-const shared = globalThis as { refundDesks?: Map<string, MemoryDesk> };
+// Next.js may load this file once for each route, and all of them need the same desks and sign-ins
+const shared = globalThis as { refundDesks?: Map<string, MemoryDesk>; approverSessions?: Map<string, number> };
 const desks = (shared.refundDesks ??= new Map());
+const sessions = (shared.approverSessions ??= new Map());
 
 function openDesk(id: string): MemoryDesk | undefined {
   const desk = desks.get(id);
@@ -38,5 +39,16 @@ export const memoryStore: Store = {
 
   async clear(desk) {
     desks.delete(desk);
+  },
+
+  async startSession(key, seconds) {
+    for (const [earlier, endsAt] of sessions) if (Date.now() >= endsAt) sessions.delete(earlier);
+    sessions.set(key, Date.now() + seconds * 1_000);
+  },
+
+  hasSession: async (key) => Date.now() < (sessions.get(key) ?? 0),
+
+  async endSession(key) {
+    sessions.delete(key);
   },
 };

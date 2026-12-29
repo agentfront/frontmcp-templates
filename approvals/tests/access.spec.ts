@@ -1,12 +1,14 @@
+import { createHmac } from 'node:crypto';
+
 import { NextRequest } from 'next/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { POST as clearDesk } from '@/app/api/desk/clear/route';
 import { POST as decide } from '@/app/api/desk/decision/route';
-import { GET as viewDesk, POST as openDesk } from '@/app/api/desk/route';
+import { DELETE as signOut, GET as viewDesk, POST as openDesk } from '@/app/api/desk/route';
 import { GET as answerVisitor } from '@/app/desk/[desk]/mcp/[[...path]]/route';
 import { GET as answerMain } from '@/app/mcp/[[...path]]/route';
-import { createApproverCookie, createDeskSecret, deskIdOf, deskOfBrowser } from '@/desk/access';
+import { createSecret, deskIdOf, deskOfBrowser, startSession } from '@/desk/access';
 import type { OpenDesk } from '@/lib/my-desk';
 import { connectInProcess } from '@/lib/server-tools';
 
@@ -16,7 +18,7 @@ const PASSWORD = 'made-up-for-tests-only';
 interface Sent {
   cookie?: string;
   origin?: string | null;
-  body?: object;
+  body?: object | null;
 }
 
 function send(path: string, { cookie, origin = SITE, body = {} }: Sent = {}) {
@@ -35,7 +37,10 @@ async function holdOn(desk: string): Promise<string> {
   return (structuredContent as { requestId: string }).requestId;
 }
 
-afterEach(() => void vi.unstubAllEnvs());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.useRealTimers();
+});
 
 describe('a visitor with a private desk', () => {
   it('gets a secret in a cookie, and only its hash in the address', async () => {
@@ -51,7 +56,7 @@ describe('a visitor with a private desk', () => {
   });
 
   it('decides on its own desk', async () => {
-    const secret = createDeskSecret();
+    const secret = createSecret();
     const requestId = await holdOn(deskIdOf(secret));
     const response = await decide(send('/api/desk/decision', { cookie: `desk=${secret}`, body: { requestId, isYes: true } }));
     expect(response.status).toBe(200);
@@ -61,14 +66,14 @@ describe('a visitor with a private desk', () => {
   });
 
   it('can not be replaced by anyone who knows the address, the link and the request', async () => {
-    const secret = createDeskSecret();
+    const secret = createSecret();
     const desk = deskIdOf(secret);
     const requestId = await holdOn(desk);
     const attempts: [Sent, number][] = [
       [{}, 401],
       [{ cookie: `desk=${desk}` }, 401],
       [{ cookie: `desk=${requestId}` }, 401],
-      [{ cookie: `desk=${createDeskSecret()}` }, 404],
+      [{ cookie: `desk=${createSecret()}` }, 404],
       [{ cookie: 'approver=1.x' }, 401],
       [{ body: { desk } }, 401],
     ];
@@ -80,7 +85,7 @@ describe('a visitor with a private desk', () => {
   });
 
   it('can not be used by another site', async () => {
-    const secret = createDeskSecret();
+    const secret = createSecret();
     const requestId = await holdOn(deskIdOf(secret));
     for (const origin of ['https://evil.example', 'https://trains.example.evil.example', 'null', null]) {
       const sent = { cookie: `desk=${secret}`, origin, body: { requestId, isYes: true } };
@@ -92,7 +97,7 @@ describe('a visitor with a private desk', () => {
   });
 
   it('gets a link to the address it sees, also behind a proxy', async () => {
-    const desk = deskIdOf(createDeskSecret());
+    const desk = deskIdOf(createSecret());
     const inside = new Request(`http://localhost:3000/desk/${desk}/mcp`, {
       method: 'POST',
       headers: { host: 'localhost:3000', 'x-forwarded-host': 'trains.example', 'x-forwarded-proto': 'https', 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
@@ -114,38 +119,62 @@ describe('a deployment with a password', () => {
     lock();
     const requestId = await holdOn('main');
     expect(await look()).toEqual({ mode: 'password', needs: 'password' });
-    for (const cookie of [undefined, `desk=${createDeskSecret()}`, `approver=${Date.now() + 1e9}.`, 'approver=']) {
+    for (const cookie of [undefined, `desk=${createSecret()}`, `approver=${Date.now() + 1e9}.`, 'approver=']) {
       expect((await decide(send('/api/desk/decision', { cookie, body: { requestId, isYes: true } }))).status).toBe(401);
     }
-    const signedIn = `approver=${createApproverCookie()}`;
+    const signedIn = `approver=${await startSession()}`;
     expect((await decide(send('/api/desk/decision', { cookie: signedIn, body: { requestId, isYes: true } }))).status).toBe(200);
     expect((await clearDesk(send('/api/desk/clear', { cookie: signedIn }))).status).toBe(403);
   });
 
   it('has one address, and no private desks', async () => {
     lock();
-    const desk = deskIdOf(createDeskSecret());
+    const desk = deskIdOf(createSecret());
     const response = await answerVisitor(new Request(`${SITE}/desk/${desk}/mcp`), { params: Promise.resolve({ desk }) });
     expect(response.status).toBe(404);
   });
 
-  it('signs in with a cookie that ends, and that a new password ends at once', () => {
+  it('ends a sign-in after 12 hours, and at once with a new password or a sign-out', async () => {
     lock();
-    const cookie = createApproverCookie();
-    const readCookie = (name: string) => (name === 'approver' ? cookie : undefined);
-    expect(deskOfBrowser(readCookie)).toBe('main');
-    expect(deskOfBrowser(readCookie, Date.now() + 13 * 60 * 60 * 1000)).toBeUndefined();
-    const [endsAt, signature] = cookie.split('.');
-    expect(deskOfBrowser(() => `${Number(endsAt) + 1}.${signature}`)).toBeUndefined();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const secret = await startSession();
+    const deskNow = () => deskOfBrowser((name) => (name === 'approver' ? secret : undefined));
+    expect(await deskNow()).toBe('main');
     vi.stubEnv('APPROVER_PASSWORD', 'another-made-up-password');
-    expect(deskOfBrowser(readCookie)).toBeUndefined();
+    expect(await deskNow()).toBeUndefined();
+    lock();
+    expect(await deskNow()).toBe('main');
+    vi.setSystemTime(Date.now() + 12 * 60 * 60 * 1000);
+    expect(await deskNow()).toBeUndefined();
+    vi.useRealTimers();
+
+    const cookie = `approver=${await startSession()}`;
+    expect((await look(cookie)).requests).toBeDefined();
+    expect((await signOut(send('/api/desk', { cookie }))).status).toBe(204);
+    expect(await look(cookie)).toEqual({ mode: 'password', needs: 'password' });
+  });
+
+  it('knows no cookie that somebody made up, not even with the right password', async () => {
+    lock();
+    const endsAt = String(Date.now() + 1e9);
+    const signed = createHmac('sha256', PASSWORD).update(endsAt).digest('base64url');
+    for (const madeUp of [signed, `${endsAt}.${signed}`, createSecret(), PASSWORD]) {
+      expect(await deskOfBrowser(() => madeUp), madeUp).toBeUndefined();
+    }
+  });
+
+  it('lets nobody in without a store', async () => {
+    lock();
+    vi.stubEnv('NODE_ENV', 'production');
+    expect(await startSession()).toBeUndefined();
+    expect(await deskOfBrowser(() => createSecret())).toBeUndefined();
   });
 
   it('stops guessing, counts every try before it looks at it, and says nothing in the log', async () => {
     lock();
     const log = vi.spyOn(console, 'log');
     const error = vi.spyOn(console, 'error');
-    const tries = await Promise.all(Array.from({ length: 12 }, (_, index) => openDesk(send('/api/desk', { body: { password: `guess ${index}` } }))));
+    const tries = await Promise.all(Array.from({ length: 12 }, (_, index) => openDesk(send('/api/desk', { body: index ? { password: `guess ${index}` } : null }))));
     expect(tries.map(({ status }) => status).sort()).toEqual([...Array<number>(5).fill(401), ...Array<number>(7).fill(429)]);
     expect((await openDesk(send('/api/desk', { body: { password: PASSWORD } }))).status).toBe(429);
     expect([...log.mock.calls, ...error.mock.calls]).toEqual([]);

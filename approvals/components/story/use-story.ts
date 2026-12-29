@@ -30,6 +30,8 @@ export interface Telling {
   held?: string;
   /** Requests the server has paid, but whose train is still on its way. */
   underway: string[];
+  /** Why the AI sends this call. */
+  intro?: string;
   /** The end of the story, or what went wrong. */
   note?: string;
 }
@@ -152,13 +154,13 @@ export function useStory(scene: RefObject<SVGSVGElement | null>) {
         }
         await finish(train, call);
         await wait(BETWEEN);
-        tell({ note: 'Now the AI sends the same call again.' });
+        tell({ intro: 'Now the AI sends the same call again:' });
         await send(ticketId, amount);
         tell({ note: 'One yes, one train. A yes never pays twice.' });
       }
 
       try {
-        setTelling((before) => ({ ...before, question: order[0]!, isRunning: true, signal: 'stop', held: undefined, call: undefined, note: undefined }));
+        setTelling((before) => ({ ...before, question: order[0]!, isRunning: true, signal: 'stop', held: undefined, call: undefined, intro: undefined, note: undefined }));
         const others = [...railway.trains].filter((train) => !paid.current.has(train));
         await Promise.all(others.map((train) => train.goHome(true)));
         check();
@@ -166,7 +168,7 @@ export function useStory(scene: RefObject<SVGSVGElement | null>) {
 
         for (const [index, question] of order.entries()) {
           if (index > 0) await wait(BETWEEN);
-          tell({ question, note: undefined });
+          tell({ question, intro: undefined, note: undefined });
           for (const { ticketId, amount } of questions[question]!.refunds) await send(ticketId, amount);
         }
         tell({ isRunning: false });

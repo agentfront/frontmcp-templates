@@ -63,7 +63,7 @@ To run the rules on Redis too, set `TEST_REDIS_URL` and `TEST_REDIS_TOKEN` to an
 The model sees the MCP address and the link to the page. So neither of them gives any right to approve. Only a cookie does, which scripts, other sites and the model can't read.
 
 - **Without a password**, every visitor of the page gets a private desk. The browser holds a random secret, and the address of the MCP server has a hash of it: `/desk/<hash>/mcp`. Who knows the address can ask for refunds on that desk, and can't approve them. This is good for trying it, and for a public demo. A desk is emptied an hour after its last change.
-- **With `APPROVER_PASSWORD`**, there is one desk, and the MCP server is at `/mcp`. The page asks for the password, keeps you signed in for 12 hours, and allows five tries in 15 minutes. A new password signs everyone out. This desk is never emptied.
+- **With `APPROVER_PASSWORD`**, there is one desk, and the MCP server is at `/mcp`. The page asks for the password, keeps you signed in for 12 hours, and allows five tries in 15 minutes. The store knows who is signed in, so nobody gets in with a cookie they made up. A new password signs everyone out. This desk is never emptied.
 
 | Setting | Needed | What it does |
 | --- | --- | --- |

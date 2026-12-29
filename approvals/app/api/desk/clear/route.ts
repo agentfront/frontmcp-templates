@@ -6,7 +6,7 @@ import { viewDesk } from '@/desk/view-desk';
 
 /** Empties a visitor's own desk, to start again. The desk of a real deployment can't be emptied: it knows what was paid. */
 export async function POST(request: NextRequest) {
-  const desk = deskOfBrowser((name) => request.cookies.get(name)?.value);
+  const desk = await deskOfBrowser((name) => request.cookies.get(name)?.value);
   if (!isFromThisSite(request) || modeOf() === 'password' || !desk) {
     return NextResponse.json({ message: 'This desk can not be emptied.' }, { status: 403 });
   }

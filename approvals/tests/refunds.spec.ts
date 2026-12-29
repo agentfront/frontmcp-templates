@@ -47,6 +47,19 @@ describe.each(stores)('refunds kept in %s', (_name, store) => {
   const sayNo = ({ id }: RefundRequest, reason?: string) => desk.decide({ requestId: id, isYes: false, reason });
   const kindOf = async (cents: number, refunded = ticket) => (await desk.refund(refunded, cents)).kind;
 
+  it('remembers a sign-in until it ends', async () => {
+    const [key, short] = [newDeskId(), newDeskId()];
+    await store!.startSession(key, 60);
+    await store!.startSession(short, 1);
+    expect(await store!.hasSession(key)).toBe(true);
+    expect(await store!.hasSession(newDeskId())).toBe(false);
+    later(1_100);
+    await new Promise((resolve) => setTimeout(resolve, 1_100));
+    expect([await store!.hasSession(key), await store!.hasSession(short)]).toEqual([true, false]);
+    await store!.endSession(key);
+    expect(await store!.hasSession(key)).toBe(false);
+  });
+
   it('pays a small refund at once, and only once', async () => {
     expect(await kindOf(18_00, cheap)).toBe('paid');
     expect(await kindOf(18_00, cheap)).toBe('already-paid');

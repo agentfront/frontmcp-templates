@@ -227,3 +227,12 @@ const ANSWER = [
 function toEvents(events: { type: string }[]): string {
   return events.map((event) => `event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`).join('');
 }
+
+for (const viewport of [{ width: 1280, height: 720 }, { width: 1024, height: 768 }, { width: 900, height: 700 }, { width: 768, height: 1024 }]) {
+  test(`shows the question without scrolling at ${viewport.width} pixels`, async ({ page }, { project }) => {
+    test.skip(project.name === 'phone', 'the size is set here');
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    await expect(page.locator('.story').getByRole('button', { name: 'Yes, refund €240' })).toBeInViewport({ ratio: 1, timeout: 20_000 });
+  });
+}

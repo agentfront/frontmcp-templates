@@ -9,7 +9,7 @@ An MCP server built with FrontMCP 2, inside a Next.js app. An AI refunds small a
 - Every decision about a refund is in `desk/rules.ts`, in functions that take a ledger and give a new one. Keep them free of requests, clocks and stores.
 - Never write to a store around `RefundDesk`. It saves with a compare in one step, so calls at the same moment can't both pay.
 - A yes belongs to one ticket and one amount. If you add an input that changes what happens, save it in the request and compare it.
-- The model sees the MCP address, the id of a request and the link to the approval page. None of them may ever be enough to approve. Only the cookie is, in `desk/access.ts`.
+- The model sees the MCP address, the id of a request and the link to the approval page. None of them may ever be enough to approve. Only the cookie is, in `desk/access.ts`. Never accept a cookie that the store does not know when there is a password: that would let anyone guess it.
 - Never add an MCP tool that approves, and never put the secret of a desk in an answer, a page, an address or a log.
 - Every route that changes something checks `isFromThisSite` first.
 - Without a store, a deployment pays nothing. Don't add a way around that.

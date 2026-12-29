@@ -20,7 +20,7 @@ const at = ({ left, top }: { left: string; top: string }) => ({ '--left': left, 
 export function RefundStory({ limit }: { limit: string }) {
   const scene = useRef<SVGSVGElement>(null);
   const { telling, ask, startAgain } = useStory(scene);
-  const { question, isRunning, signal, call, held, underway, note } = telling;
+  const { question, isRunning, signal, call, held, underway, intro, note } = telling;
   const { view, clockAhead } = useMyDesk();
   const requests = view?.requests ?? [];
   const waiting = requests.find(({ id, status }) => id === held && status === 'waiting');
@@ -38,7 +38,7 @@ export function RefundStory({ limit }: { limit: string }) {
         <h1 className="text-[clamp(2.9rem,6.4vw,4.6rem)] leading-[1.02] font-bold tracking-[-0.038em]">
           Your AI asks. <span className="block text-accent">You decide.</span>
         </h1>
-        <p className="mt-4 max-w-[30rem] text-[1.1rem] leading-relaxed text-pretty text-ink-2 wide:max-w-[21.5rem]">
+        <p className="mt-4 max-w-[30rem] text-[1.1rem] leading-relaxed text-pretty text-ink-2 min-[900px]:max-w-[26rem] wide:max-w-[21.5rem]">
           The AI refunds up to {limit} by itself. For more, it stops and waits for you. One yes pays one refund, once.
         </p>
       </div>
@@ -69,7 +69,7 @@ export function RefundStory({ limit }: { limit: string }) {
             <p className="ml-auto w-fit rounded-2xl rounded-br-sm bg-accent px-3.5 py-2 text-[15px] leading-snug text-on-accent">
               {questions[question]!.says}
             </p>
-            {(call || note) && <Answer call={call} note={note} />}
+            {(call || note) && <Answer call={call} intro={intro} note={note} />}
           </div>
         </div>
       </div>
@@ -78,7 +78,7 @@ export function RefundStory({ limit }: { limit: string }) {
         <p className="sr-only" aria-live="polite">
           {waiting
             ? `The AI asks you: refund ${formatEuros(waiting.cents)} to ${waiting.passenger}? Answer with the buttons Yes or No.`
-            : [call?.summary, note].filter(Boolean).join(' ')}
+            : [intro, call?.summary, note].filter(Boolean).join(' ')}
         </p>
         <div className="max-w-[30rem] wide:max-w-[20rem] wide:min-[1340px]:max-w-[22rem]">
           <p className="mb-2 font-semibold" id="ask-for-a-refund">
@@ -157,9 +157,10 @@ function AsksYou({ request, clockAhead }: { request: RequestView; clockAhead: nu
 }
 
 /** The AI's call, and the server's own words. */
-function Answer({ call, note }: Pick<Telling, 'call' | 'note'>) {
+function Answer({ call, intro, note }: Pick<Telling, 'call' | 'intro' | 'note'>) {
   return (
     <div className="mt-2 rounded-2xl rounded-bl-sm border border-line-strong bg-surface px-3.5 py-2.5 shadow-card">
+      {intro && <p className="mb-1 text-[15px] leading-snug text-muted">{intro}</p>}
       {call && (
         <>
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1">

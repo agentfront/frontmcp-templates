@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
   if (!isSharedChatOn()) return refuse(403, 'The shared chat is off. Use your own key.');
   if (HAS_BOT_CHECK && (await checkBotId()).isBot) return refuse(403, 'This looks like an automated request. Use your own key.');
 
-  const desk = modeOf() === 'password' ? MAIN_DESK : deskOfBrowser((name) => request.cookies.get(name)?.value);
+  const desk = modeOf() === 'password' ? MAIN_DESK : await deskOfBrowser((name) => request.cookies.get(name)?.value);
   if (!desk) return refuse(400, 'This browser has no desk yet. Reload the page.');
 
   const messages = await readChatMessages(request);

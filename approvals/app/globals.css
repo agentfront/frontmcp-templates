@@ -204,7 +204,7 @@ select.control {
 .scene-frame {
   position: relative;
   z-index: -1;
-  aspect-ratio: 920 / 512;
+  aspect-ratio: 936 / 512;
   margin-top: 8px;
   overflow: hidden;
 }
@@ -212,8 +212,8 @@ select.control {
 .scene-frame .scene-canvas {
   position: absolute;
   top: calc(-128 / 512 * 100%);
-  left: calc(-444 / 920 * 100%);
-  width: calc(1360 / 920 * 100%);
+  left: calc(-444 / 936 * 100%);
+  width: calc(1360 / 936 * 100%);
   aspect-ratio: 1360 / 800;
 }
 
@@ -231,6 +231,7 @@ select.control {
 
   /* Room for the question and the answer, so nothing below them moves */
   .story-talk {
+    position: relative;
     min-height: 184px;
     margin-block: 4px 20px;
   }
@@ -239,8 +240,34 @@ select.control {
     max-width: 30rem;
   }
 
+}
+
+@media (max-width: 899px) {
   .story-talk[data-asks='true'] .talk {
     display: none;
+  }
+}
+
+/* A speech bubble of the person at the signal, who is the visitor */
+@media (min-width: 900px) {
+  .asks-you {
+    position: absolute;
+    bottom: calc(100% + 4px + 100vw * 512 / 936 * 0.735);
+    left: calc(57vw - 40px);
+    width: 336px;
+  }
+
+  .asks-you > section::after {
+    position: absolute;
+    bottom: -9px;
+    left: 32px;
+    width: 16px;
+    height: 16px;
+    border: solid var(--color-ask);
+    border-width: 0 1px 1px 0;
+    background: var(--color-surface);
+    content: '';
+    rotate: 45deg;
   }
 }
 
@@ -276,7 +303,7 @@ select.control {
     left: auto;
     width: var(--scene-width);
     aspect-ratio: 1360 / 800;
-    translate: min(50%, 50vw) 0;
+    translate: min(50%, 50vw - 14px) 0;
   }
 
   .story-talk :is(.talk, .asks-you) {
@@ -296,24 +323,10 @@ select.control {
     }
   }
 
-  /* A speech bubble of the person at the signal, who is the visitor */
   .asks-you {
-    width: 336px;
-    margin-left: -64px;
+    bottom: auto;
+    margin-left: -40px;
     translate: 0 -100%;
-  }
-
-  .asks-you > section::after {
-    position: absolute;
-    bottom: -9px;
-    left: 56px;
-    width: 16px;
-    height: 16px;
-    border: solid var(--color-ask);
-    border-width: 0 1px 1px 0;
-    background: var(--color-surface);
-    content: '';
-    rotate: 45deg;
   }
 }
 
