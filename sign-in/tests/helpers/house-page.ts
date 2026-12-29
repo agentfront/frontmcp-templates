@@ -1,0 +1,26 @@
+import { randomInt } from 'node:crypto';
+
+import { expect, test as base, type Page } from '@playwright/test';
+
+/** Every test comes from a network of its own, so the limits of one visitor don't count them together. */
+export const test = base.extend({
+  extraHTTPHeaders: async ({}, use) => {
+    await use({ 'x-real-ip': `10.${randomInt(256)}.${randomInt(256)}.${randomInt(256)}` });
+  },
+});
+
+export const story = (page: Page) => page.locator('.story');
+export const talk = (page: Page) => page.locator('.talk');
+export const asker = (page: Page, name: string) => story(page).getByRole('listitem').filter({ hasText: name });
+export const answers = (page: Page) => page.locator('#answers');
+export const breakIn = (page: Page) => page.locator('#break-in');
+export const openKey = (page: Page) => page.locator('#open-key');
+export const workbench = (page: Page) => page.locator('#you');
+export const litRooms = (page: Page) => page.locator('.scene .room.is-lit').evaluateAll((rooms) => rooms.map((room) => (room as SVGElement).dataset.room).sort());
+
+/** The page with every movement already at its end: all three have asked, and Olive is at home. */
+export async function openStill(page: Page) {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(talk(page)).toContainText('Mailboxes 3 and 5 are full.');
+}
