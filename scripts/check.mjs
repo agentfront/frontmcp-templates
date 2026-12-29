@@ -41,7 +41,7 @@ const steps = [
   // A deployment goes here: deploy the copy, then run the browser tests once more with its address as BASE_URL
 ];
 
-const failed = steps.find((step) => !runStep(step));
+const failed = steps.find((step) => !runStep(step) || (step[0] === 'build' && !hasRuntimePackages()));
 if (failed) stop(`FAILED: ${template} on ${host}, at "${failed[0]}". The copy is still in ${copy}`);
 rmSync(copy, { recursive: true, force: true });
 console.log(`\nPASSED: ${template} on ${host}`);
@@ -73,6 +73,17 @@ function runStep([name, command, args]) {
   const { status } = spawnSync(command, args, { cwd: copy, env: environment, stdio: 'inherit' });
   console.log(`== ${name} ${status === 0 ? 'passed' : 'FAILED'} after ${Math.round((Date.now() - startedAt) / 1000)} s`);
   return status === 0;
+}
+
+/** FrontMCP loads some packages at run time, where Next.js can't see it. On this computer they are always there, in a deployment they may not be. */
+function hasRuntimePackages() {
+  const listed = join(copy, '.next/server/app/mcp/[[...path]]/route.js.nft.json');
+  if (host !== 'vercel') return true;
+  const deployed = readFileSync(listed, 'utf8');
+  const { dependencies } = JSON.parse(readFileSync(join(copy, 'package.json'), 'utf8'));
+  const missing = ['ioredis', '@upstash/redis'].filter((name) => dependencies[name] && !deployed.includes(`node_modules/${name}/`));
+  if (missing.length) console.error(`A deployment would be missing ${missing.join(' and ')}.`);
+  return missing.length === 0;
 }
 
 /** Runs the browser tests in the Chrome of this computer, so there is no browser to download. */

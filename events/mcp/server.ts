@@ -1,4 +1,6 @@
 import 'reflect-metadata';
+// FrontMCP loads this package at run time. Without this line, a deployment is missing it
+import 'ioredis';
 
 import { AsyncLocalStorage } from 'node:async_hooks';
 

@@ -26,8 +26,8 @@ const COMMON_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
-  // FrontMCP loads its optional packages at run time, so Next.js must not bundle it
-  serverExternalPackages: ['@frontmcp/sdk'],
+  // FrontMCP loads its optional packages at run time, so Next.js must not bundle them
+  serverExternalPackages: ['@frontmcp/sdk', 'ioredis'],
   headers: async () => [
     { source: '/:path*', headers: COMMON_HEADERS },
     // The sign-in page has a policy of its own, because its form goes back to the AI app
