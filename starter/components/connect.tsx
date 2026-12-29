@@ -18,22 +18,21 @@ export function Connect() {
   const vscodeLink = `vscode:mcp/install?${encodeURIComponent(JSON.stringify({ name: NAME, type: 'http', url }))}`;
 
   return (
-    <section aria-labelledby="connect" className="grid gap-x-12 gap-y-6 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:py-14">
-      <div>
-        <h2 id="connect" className="text-2xl font-bold tracking-tight">
-          Use it in your AI app
-        </h2>
-        <p className="mt-2 max-w-prose text-muted">Every app needs the same address. It works without an account or a key.</p>
+    <section id="connect" aria-labelledby="connect-title" className="page py-16 sm:py-24">
+      <h2 id="connect-title" className="title">
+        Ask it from
+        <span className="block">your own AI app</span>
+      </h2>
+      <p className="lead">Every app needs the same address. It works without an account or a key.</p>
+      <div className="mx-auto mt-10 max-w-3xl">
         <Snippet label="Copy the address" text={url} />
-      </div>
-      <div className="min-w-0">
         <Tabs<AppId>
           label="AI app"
           selected={app}
           onSelect={setApp}
-          listClassName="flex flex-wrap gap-x-6 border-b border-line"
-          tabClassName="min-h-11 border-b-2 border-transparent font-medium text-muted hover:text-ink aria-selected:border-accent aria-selected:font-semibold aria-selected:text-ink"
-          panelClassName="pt-5"
+          listClassName="mt-6 flex flex-wrap justify-center gap-2"
+          tabClassName="min-h-11 rounded-full border border-line-strong px-4 font-semibold text-ink-2 hover:bg-raised aria-selected:border-accent aria-selected:bg-accent-soft aria-selected:text-accent-strong"
+          panelClassName="card mt-5 p-5 sm:p-7"
           tabs={[
             {
               id: 'chatgpt',
@@ -111,7 +110,7 @@ function Steps({ children }: { children: ReactNode }) {
 
 function Snippet({ text, label }: { text: string; label: string }) {
   return (
-    <div className="mt-4 flex items-start gap-3 rounded-lg bg-raised p-3 pl-4">
+    <div className="mt-4 flex items-center gap-3 rounded-2xl border border-line bg-raised py-2 pr-2 pl-5">
       <pre className="min-w-0 flex-1 self-center font-mono text-sm leading-relaxed break-words whitespace-pre-wrap">{text}</pre>
       <CopyButton text={text} label={label} />
     </div>

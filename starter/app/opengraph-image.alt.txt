@@ -1,1 +1,1 @@
-The code of a track_order tool on the left, and the order widget it shows in a chat on the right
+A small town drawn from above. A chat asks “Where’s my order?”, the answer is “Arrives Friday”, and a truck brings the parcel from the shop to the house

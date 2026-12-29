@@ -99,7 +99,7 @@ export function Chat({ sharedChat, onCall }: { sharedChat: boolean; onCall: (cal
 function Message({ message, onCall }: { message: UIMessage; onCall: (call: ToolCall) => void }) {
   const isQuestion = message.role === 'user';
   return (
-    <li className={isQuestion ? 'justify-self-end rounded-xl bg-raised px-4 py-2.5' : 'grid gap-2'}>
+    <li className={isQuestion ? 'justify-self-end rounded-[18px] rounded-br-sm bg-accent px-4 py-2 text-on-accent' : 'grid gap-2'}>
       <span className="sr-only">{isQuestion ? 'You: ' : 'Assistant: '}</span>
       {message.parts.map((part, index) => {
         if (isTextUIPart(part)) {

@@ -1,30 +1,39 @@
 @import 'tailwindcss';
 
+@custom-variant wide (@media (min-width: 1240px));
+@custom-variant max-wide (@media (max-width: 1239px));
+
+/* The colors, sizes and shadows of frontmcp.dev. Change them here to make the page yours. */
 @theme {
   --color-*: initial;
-  --color-surface: light-dark(#ffffff, #1b1f26);
-  --color-raised: light-dark(#f6f7f9, #262b34);
+  --color-surface: light-dark(#ffffff, #23272f);
+  --color-raised: light-dark(#f6f7f9, #2b303b);
   --color-ink: light-dark(#23272f, #f6f7f9);
+  --color-ink-2: light-dark(#404756, #ebecf0);
   --color-muted: light-dark(#5e687e, #aab2c2);
-  --color-line: light-dark(#dde0e6, #3a4150);
+  --color-line: light-dark(#e5e7eb, #3b4250);
+  --color-line-strong: light-dark(#cfd4dc, #4e5769);
   --color-control: light-dark(#7d8799, #7d8799);
   --color-accent: light-dark(#0a7266, #3dbdab);
-  --color-accent-strong: light-dark(#06584f, #63d1c1);
-  --color-accent-soft: light-dark(#e4f5f2, #1f3f3d);
+  --color-accent-strong: light-dark(#06584f, #74d6c8);
+  --color-accent-soft: light-dark(#e4f5f2, #28433f);
   --color-on-accent: light-dark(#ffffff, #0b1f1c);
   --color-danger: light-dark(#a3312a, #f08e84);
-  --color-stage: light-dark(#0a7266, #0d3f3a);
-  --color-stage-line: light-dark(#2f8b80, #24605a);
-  --color-on-stage: #ffffff;
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-mono: var(--font-code), ui-monospace, monospace;
+  --shadow-card: 0 1px 2px rgb(17 32 31 / 5%), 0 12px 32px -8px rgb(17 32 31 / 16%);
 }
 
 :root {
   color-scheme: light dark;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
+  overflow-x: clip;
   background: var(--color-surface);
   color: var(--color-ink);
   font-family: var(--font-sans);
@@ -32,8 +41,7 @@ body {
 }
 
 button,
-select,
-summary {
+select {
   cursor: pointer;
 }
 
@@ -46,16 +54,56 @@ button:disabled {
   outline-offset: 2px;
 }
 
-.stage :focus-visible {
-  outline-color: var(--color-on-stage);
+@utility page {
+  width: 100%;
+  max-width: 1360px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 4vw, 60px);
+}
+
+@utility title {
+  font-size: clamp(2.1rem, 4.4vw, 3.3rem);
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+@utility lead {
+  max-width: 44rem;
+  margin: 20px auto 0;
+  color: var(--color-ink-2);
+  font-size: clamp(1.1rem, 1.5vw, 1.25rem);
+  line-height: 1.6;
+  text-align: center;
+  text-wrap: pretty;
+}
+
+@utility card {
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+@utility glow-panel {
+  border: 1px solid color-mix(in srgb, var(--color-accent) 14%, var(--color-line));
+  border-radius: 20px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, #3fc4ae 20%, var(--color-surface)),
+    color-mix(in srgb, #5b9be0 20%, var(--color-surface)) 55%,
+    color-mix(in srgb, #a58ae8 20%, var(--color-surface))
+  );
 }
 
 @utility control {
   width: 100%;
-  min-height: 44px;
-  padding: 8px 12px;
+  min-height: 46px;
+  padding: 8px 14px;
   border: 1px solid var(--color-control);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--color-surface);
   font-size: 16px;
 }
@@ -73,12 +121,14 @@ select.control {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  padding: 8px 18px;
-  border-radius: 8px;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 26px;
+  border-radius: 999px;
   background: var(--color-accent);
   color: var(--color-on-accent);
-  font-weight: 600;
+  font-size: 1.05rem;
+  font-weight: 650;
 
   &:hover:not(:disabled) {
     background: var(--color-accent-strong);
@@ -93,11 +143,14 @@ select.control {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  padding: 8px 16px;
-  border: 1px solid var(--color-control);
-  border-radius: 8px;
-  font-weight: 600;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 24px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 999px;
+  background: var(--color-surface);
+  font-size: 1.05rem;
+  font-weight: 650;
 
   &:hover:not(:disabled) {
     background: var(--color-raised);
@@ -119,6 +172,143 @@ select.control {
 
 @media (prefers-reduced-motion: no-preference) {
   .appear {
-    animation: appear 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    animation: appear 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .town * {
+    transition: none !important;
+  }
+}
+
+/* On a wide screen the town fills the page behind the words. On a narrow one it stands between them. */
+.story {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: 36px;
+}
+
+.town-frame {
+  position: relative;
+  z-index: -1;
+  aspect-ratio: 960 / 740;
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+.town-canvas {
+  position: absolute;
+  top: calc(-34 / 740 * 100%);
+  left: calc(-430 / 960 * 100%);
+  width: calc(1360 / 960 * 100%);
+  aspect-ratio: 1360 / 800;
+}
+
+.town-canvas > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.town-pin {
+  margin-top: -4px;
+}
+
+.town[data-waiting='true'] :is(.pin-at, .answer-arc) {
+  opacity: 0;
+}
+
+@media (min-width: 1240px) {
+  .story {
+    min-height: 800px;
+  }
+
+  .story-picker {
+    margin-top: 24px;
+  }
+
+  .town-frame {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+    margin: 0;
+  }
+
+  .town-canvas {
+    top: 0;
+    right: 50%;
+    left: auto;
+    width: clamp(1300px, 100%, 1560px);
+    translate: min(50%, 50vw) 0;
+  }
+}
+
+.thinking {
+  display: inline-flex;
+  gap: 0.16em;
+  align-items: center;
+  height: 1em;
+}
+
+.thinking i {
+  width: 0.2em;
+  height: 0.2em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .thinking i {
+    animation: thinking 900ms ease-in-out infinite alternate;
+  }
+
+  .town-pin {
+    transition:
+      left 700ms cubic-bezier(0.4, 0, 0.2, 1),
+      top 700ms cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 200ms;
+  }
+
+  .thinking i:nth-child(2) {
+    animation-delay: 180ms;
+  }
+
+  .thinking i:nth-child(3) {
+    animation-delay: 360ms;
+  }
+
+  .step-card .lifts {
+    transition: transform 320ms cubic-bezier(0.3, 1.5, 0.6, 1);
+  }
+
+  .step-card:hover .lifts {
+    transform: translateY(-18px);
+  }
+
+  .town .tool-block,
+  .town .machine .mark {
+    transition: transform 350ms cubic-bezier(0.3, 1.5, 0.6, 1);
+  }
+
+  .town:is([data-phase='looking'], [data-phase='answering']) .tool-block {
+    transform: translateY(-14px);
+  }
+
+  .town:is([data-phase='looking'], [data-phase='answering']) .machine .mark {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes thinking {
+  from {
+    opacity: 0.25;
   }
 }

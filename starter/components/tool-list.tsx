@@ -40,9 +40,6 @@ export function ToolList({ tools, isBusy, onCall }: ToolListProps) {
           </li>
         ))}
       </ul>
-      <p className="mt-4 text-[15px] text-muted">
-        Add your own in <code className="font-mono text-sm text-ink">mcp/tools</code>. It shows up here.
-      </p>
     </>
   );
 }

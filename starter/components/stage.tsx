@@ -10,34 +10,49 @@ import { Widget, WidgetPlaceholder } from './widget';
 
 type View = 'widget' | 'json';
 
-/** Shows what one tool call answered: as the widget an AI app draws, and as the JSON the model reads. */
+/** A chat window with one tool call in it: as the widget a chat draws, and as the JSON the model reads. */
 export function Stage({ call, elapsed }: { call?: ToolCall; elapsed?: number }) {
   const [view, setView] = useState<View>('widget');
+  const isRunning = !call || call.state === 'input-available';
+  const hasFailed = call?.state === 'output-error' || (call?.output as CallToolResult | undefined)?.isError === true;
 
   return (
-    <section
-      aria-label="Answer"
-      aria-busy={!call || call.state === 'input-available'}
-      className="stage flex min-h-[26rem] min-w-0 flex-col bg-stage p-4 text-on-stage sm:p-6"
-    >
-      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-        <h2 className="min-w-0 break-words font-mono font-semibold">{call ? describeCall(call) : 'Calling the server…'}</h2>
-        <p role="status" className="text-[15px]">
-          {elapsed !== undefined && `Answered in ${Math.max(1, Math.round(elapsed))} ms`}
-        </p>
+    <section aria-label="Answer" aria-busy={isRunning} className="card min-w-0 overflow-hidden">
+      <div className="relative flex h-10 items-center justify-center border-b border-line bg-raised font-mono text-[13px] text-muted" aria-hidden="true">
+        <span className="absolute left-4 flex gap-1.5">
+          <i className="size-2.5 rounded-full bg-line-strong" />
+          <i className="size-2.5 rounded-full bg-line-strong" />
+          <i className="size-2.5 rounded-full bg-line-strong" />
+        </span>
+        Any AI chat
       </div>
-      <Tabs<View>
-        label="Show the answer as"
-        selected={view}
-        onSelect={setView}
-        listClassName="mt-2 flex gap-5 border-b border-stage-line"
-        tabClassName="min-h-11 border-b-2 border-transparent font-medium aria-selected:border-on-stage aria-selected:font-semibold"
-        panelClassName="not-hidden:grid flex-1 grid-cols-1 content-center py-6"
-        tabs={[
-          { id: 'widget', name: 'Widget', panel: <Answer call={call} /> },
-          { id: 'json', name: 'JSON', panel: <Json value={call?.output ?? call?.errorText ?? null} /> },
-        ]}
-      />
+      <div className="p-3.5 sm:p-5">
+        <div className="overflow-hidden rounded-xl border border-line">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line bg-raised px-4 py-2.5">
+            <h3 className="min-w-0 font-mono text-[15px] font-semibold break-words">{call ? describeCall(call) : 'Calling the server…'}</h3>
+            <p role="status" className="ml-auto text-sm text-muted">
+              {elapsed !== undefined && `Answered in ${Math.max(1, Math.round(elapsed))} ms`}
+            </p>
+            {!isRunning && (
+              <span className={`rounded-full px-2.5 py-0.5 text-sm font-semibold ${hasFailed ? 'text-danger' : 'bg-accent-soft text-accent-strong'}`}>
+                {hasFailed ? 'Error' : 'Done'}
+              </span>
+            )}
+          </div>
+          <Tabs<View>
+            label="Show the answer as"
+            selected={view}
+            onSelect={setView}
+            listClassName="flex gap-5 px-4"
+            tabClassName="min-h-11 border-b-2 border-transparent text-[15px] font-medium text-muted hover:text-ink aria-selected:border-accent aria-selected:font-semibold aria-selected:text-ink"
+            panelClassName="not-hidden:grid min-h-[17rem] sm:min-h-[21rem] grid-cols-1 content-center border-t border-line"
+            tabs={[
+              { id: 'widget', name: 'Widget', panel: <Answer call={call} /> },
+              { id: 'json', name: 'JSON', panel: <Json value={call?.output ?? call?.errorText ?? null} /> },
+            ]}
+          />
+        </div>
+      </div>
     </section>
   );
 }
@@ -56,8 +71,8 @@ function Answer({ call }: { call?: ToolCall }) {
   if (call.toolMetadata?.app) return <Widget key={call.toolCallId} call={call} />;
   if (!result) return <WidgetPlaceholder />;
   return (
-    <div className="mx-auto grid w-full max-w-2xl gap-4">
-      <p>This tool has no widget, so an AI app says the answer in its own words. This is what the model reads:</p>
+    <div className="grid self-start">
+      <p className="px-5 pt-4 text-ink-2">This tool has no widget, so the chat says the answer in its own words. The model reads this:</p>
       <Json value={'structuredContent' in result ? result.structuredContent : textOf(result)} />
     </div>
   );
@@ -70,19 +85,16 @@ function textOf(result: CallToolResult): string {
 
 function Failure({ title, message }: { title: string; message?: string }) {
   return (
-    <div role="alert" className="appear mx-auto w-full max-w-2xl rounded-xl bg-surface p-6 text-ink">
-      <h3 className="text-lg font-bold text-danger">{title}</h3>
-      <p className="mt-1.5 break-words">{message}</p>
+    <div role="alert" className="appear px-6 py-8 text-center">
+      <h4 className="text-xl font-bold text-danger">{title}</h4>
+      <p className="mx-auto mt-2 max-w-md break-words">{message}</p>
     </div>
   );
 }
 
 function Json({ value }: { value: unknown }) {
   return (
-    <pre
-      tabIndex={0}
-      className="mx-auto max-h-[32rem] w-full max-w-2xl overflow-auto rounded-xl bg-surface p-5 font-mono text-sm leading-relaxed whitespace-pre-wrap text-ink"
-    >
+    <pre tabIndex={0} className="max-h-[28rem] w-full self-start overflow-auto p-5 font-mono text-sm leading-relaxed whitespace-pre-wrap">
       {typeof value === 'string' ? value : JSON.stringify(value, null, 2)}
     </pre>
   );

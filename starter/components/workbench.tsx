@@ -12,7 +12,7 @@ import { ToolList } from './tool-list';
 
 type Mode = 'call' | 'ask';
 
-/** What you do is on the left: call a tool, or ask an assistant that calls them. What the tool shows is on the right. */
+/** Every tool of the server. Call one yourself, or ask an assistant that calls them, and see what a chat shows. */
 export function Workbench({ tools, sharedChat }: { tools: ToolInfo[]; sharedChat: boolean }) {
   const [mode, setMode] = useState<Mode>('call');
   const [call, setCall] = useState<ToolCall>();
@@ -43,27 +43,34 @@ export function Workbench({ tools, sharedChat }: { tools: ToolInfo[]; sharedChat
     if (!first) return;
     const examples = first.fields.flatMap(({ name, examples: [example] }) => (example ? [[name, example]] : []));
     void callTool(first, Object.fromEntries(examples));
-    // Runs once: the page opens on a real answer instead of an empty stage
+    // Runs once: the section opens on a real answer instead of an empty window
   }, []);
 
   return (
-    <section className="grid lg:min-h-[calc(100dvh-9.5rem)] lg:grid-cols-[minmax(0,27rem)_minmax(0,1fr)]">
-      <div className="flex min-w-0 flex-col p-4 sm:p-6">
-        <Tabs<Mode>
-          label="How to use the server"
-          selected={mode}
-          onSelect={setMode}
-          listClassName="mb-5 grid grid-cols-2 gap-1 rounded-lg bg-raised p-1"
-          tabClassName="min-h-11 rounded-md font-semibold text-muted hover:text-ink aria-selected:bg-surface aria-selected:text-ink aria-selected:shadow-sm"
-          panelClassName="not-hidden:flex min-h-0 flex-1 flex-col"
-          tabs={[
-            { id: 'call', name: 'Call a tool', panel: <ToolList tools={tools} isBusy={call?.state === 'input-available'} onCall={callAndShow} /> },
-            { id: 'ask', name: 'Ask an AI', panel: <Chat sharedChat={sharedChat} onCall={showCall} /> },
-          ]}
-        />
-      </div>
-      <div ref={stage} className="grid min-w-0">
-        <Stage call={call} elapsed={elapsed} />
+    <section id="tools" aria-labelledby="tools-title" className="page py-16 sm:py-24">
+      <h2 id="tools-title" className="title">
+        Call every tool.
+        <span className="block">See what the chat sees.</span>
+      </h2>
+      <p className="lead">Pick a tool on the left, or let an AI pick it. On the right is what ChatGPT or Claude shows for the answer.</p>
+      <div className="mt-12 grid lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)] lg:items-start">
+        <div className="card relative z-10 flex min-w-0 flex-col p-4 sm:p-6 lg:mt-10 lg:-mr-10">
+          <Tabs<Mode>
+            label="How to use the server"
+            selected={mode}
+            onSelect={setMode}
+            listClassName="mb-4 grid grid-cols-2 gap-1 rounded-full bg-raised p-1"
+            tabClassName="min-h-11 rounded-full font-semibold text-muted hover:text-ink aria-selected:bg-surface aria-selected:text-ink aria-selected:shadow-sm"
+            panelClassName="not-hidden:flex min-h-0 flex-1 flex-col"
+            tabs={[
+              { id: 'call', name: 'Call a tool', panel: <ToolList tools={tools} isBusy={call?.state === 'input-available'} onCall={callAndShow} /> },
+              { id: 'ask', name: 'Ask an AI', panel: <Chat sharedChat={sharedChat} onCall={showCall} /> },
+            ]}
+          />
+        </div>
+        <div ref={stage} className="glow-panel min-w-0 p-3.5 sm:p-8 max-lg:mt-4 lg:py-10 lg:pr-10 lg:pl-20">
+          <Stage call={call} elapsed={elapsed} />
+        </div>
       </div>
     </section>
   );

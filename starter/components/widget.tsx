@@ -21,7 +21,7 @@ function loadPage({ resourceUri }: MCPAppMetadata): Promise<MCPAppResource> {
 
 /** Draws a tool's widget as Claude and ChatGPT do: its page comes from the server, and runs in a locked frame. */
 export function Widget({ call }: { call: ToolCall }) {
-  const [height, setHeight] = useState(212);
+  const [height, setHeight] = useState(330);
   const isDark = useIsDark();
   const hostContext = useMemo(() => ({ theme: isDark ? ('dark' as const) : ('light' as const) }), [isDark]);
   const handlers = useMemo(
@@ -34,7 +34,7 @@ export function Widget({ call }: { call: ToolCall }) {
   );
 
   return (
-    <div className="appear mx-auto w-full max-w-2xl overflow-hidden rounded-xl bg-surface text-ink">
+    <div className="appear w-full">
       <MCPAppRenderer
         part={call}
         loadResource={loadPage}
@@ -55,7 +55,7 @@ export function Widget({ call }: { call: ToolCall }) {
 
 export function WidgetPlaceholder() {
   return (
-    <div className="mx-auto w-full max-w-2xl rounded-xl bg-surface">
+    <div className="w-full">
       <PlaceholderLines />
     </div>
   );
@@ -63,11 +63,11 @@ export function WidgetPlaceholder() {
 
 function PlaceholderLines() {
   return (
-    <div className="grid h-[212px] content-start gap-4 p-5" aria-hidden="true">
+    <div className="grid h-[330px] content-start gap-4 p-5" aria-hidden="true">
       <div className="h-6 w-32 rounded bg-raised" />
       <div className="h-5 w-56 rounded bg-raised" />
       <div className="mt-1 h-8 w-44 rounded bg-raised" />
-      <div className="mt-3 h-4 w-full rounded bg-raised" />
+      <div className="mt-6 h-28 w-full rounded bg-raised" />
     </div>
   );
 }

@@ -6,6 +6,20 @@ const widget = (page: Page) => page.frameLocator('iframe[aria-label="Widget of t
 
 const answer = (page: Page) => page.getByRole('region', { name: 'Answer' });
 
+test('tells the story with real answers', async ({ page }) => {
+  await page.goto('/');
+  const title = page.getByRole('heading', { level: 1 });
+  await expect(title).toContainText('Arrives Friday.');
+
+  await page.getByRole('button', { name: 'Linen armchair' }).click();
+  await expect(title).toContainText('Late, now Monday.', { timeout: 15_000 });
+  await expect(page.locator('.town')).toHaveAttribute('data-at', '1');
+
+  await page.route('**/mcp', (route) => route.abort());
+  await page.getByRole('button', { name: 'Wool throw' }).click();
+  await expect(title).toContainText('No answer.', { timeout: 15_000 });
+});
+
 test('opens on a real answer, and calls a tool', async ({ page }) => {
   await page.goto('/');
   await expect(widget(page).getByText('Arrives Friday')).toBeVisible();
@@ -64,7 +78,7 @@ test("sends a visitor's own key to the provider, and never to this site", async 
 
   await expect(page.getByRole('log')).toContainText('It is on its way.');
   await expect(page.getByRole('heading', { name: 'track_order(id: "1045")' })).toBeVisible();
-  await expect(widget(page).locator('#arrives')).toHaveText('Delivered');
+  await expect(widget(page).getByRole('heading', { name: 'Delivered' })).toBeVisible();
 
   expect(providerKeys).toEqual([FAKE_KEY, FAKE_KEY]);
   expect(requestsToThisSite.length).toBeGreaterThan(3);

@@ -1,6 +1,6 @@
 import { Tool, ToolContext, z, type ToolInputOf, type ToolOutputOf } from '@frontmcp/sdk';
 
-import { ORDER_STEPS, orders } from '../orders';
+import { describeArrival, ORDER_STEPS, orders, PICTURES } from '../orders';
 import { orderTrackerWidget } from '../widgets/order-tracker';
 
 const inputSchema = {
@@ -12,9 +12,11 @@ const inputSchema = {
 };
 
 const outputSchema = {
+  summary: z.string(),
   id: z.string(),
   customer: z.string(),
   item: z.string(),
+  picture: z.enum(PICTURES).optional(),
   step: z.enum(ORDER_STEPS),
   arrives: z.string(),
   late: z.boolean(),
@@ -30,8 +32,8 @@ const outputSchema = {
   ui: {
     template: orderTrackerWidget,
     servingMode: 'static',
-    minHeight: 212,
-    widgetDescription: 'The steps of an order, from ordered to delivered, and the day it arrives',
+    minHeight: 240,
+    widgetDescription: 'A drawing of where the parcel is, from the shop to the front door, and the day it arrives',
   },
 })
 export class TrackOrderTool extends ToolContext {
@@ -40,6 +42,6 @@ export class TrackOrderTool extends ToolContext {
   > {
     const order = orders.find((candidate) => candidate.id === id);
     if (!order) this.fail(`There is no order ${id}. Call find_orders to see the orders there are.`);
-    return order;
+    return { summary: describeArrival(order), ...order };
   }
 }

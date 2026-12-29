@@ -2,7 +2,7 @@
 
 A TypeScript MCP server with tools, an in-chat widget and tests, plus a page where you can call every tool. It runs in a Next.js app, and is built with [FrontMCP](https://frontmcp.dev).
 
-![The code of a track_order tool, and the order widget it shows in a chat](./app/opengraph-image.png)
+![A small town drawn from above: a question goes to an MCP server, and the answer moves a parcel from the shop to the front door](./app/opengraph-image.png)
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fagentfront%2Ffrontmcp-templates%2Ftree%2Fmain%2Fstarter)
 
@@ -11,9 +11,10 @@ There is nothing to fill in. When the deployment is ready, open the page, call a
 ## What is in it
 
 - **Two tools.** `track_order` shows one order, and `find_orders` lists them. The orders are sample data in `mcp/orders.ts`.
-- **A widget.** Claude and ChatGPT draw the answer of `track_order` as a small tracker instead of text.
+- **A widget.** Claude and ChatGPT draw the answer of `track_order` as the way from the shop to the front door, instead of text.
 - **A resource and a prompt**, so you can see how both are written.
-- **A page** that lists your tools, makes a form for each one, and shows the answer as the widget and as JSON.
+- **A page** that starts with a small story: a question, the server's real answer, and a parcel that moves to where the answer says.
+- **A form for every tool**, with the answer as the widget and as JSON.
 - **A chat** that uses your tools, on the visitor's own key or on yours.
 - **Tests** for the server and the page.
 
@@ -56,6 +57,12 @@ export class CancelOrderTool extends ToolContext {
 
 Add `CancelOrderTool` to `tools` in `mcp/server.ts`. It is now on the page and in every connected AI app.
 
+## Make the page yours
+
+The colors and sizes are at the top of `app/globals.css`, and the colors of the drawings are in `art/styles.ts`. The drawings are SVG made by the small functions in `art/`.
+
+To start without the story, delete `components/story/` and its two lines in `app/page.tsx`. The rest of the page and the widget keep working.
+
 ## The chat
 
 A visitor can always chat on their own key. The browser calls OpenAI, Anthropic, Google or OpenRouter directly, so the key never reaches your app. A browser test checks that.
@@ -92,6 +99,7 @@ The server is open to anyone who has its address. That is fine for sample orders
 | `app/mcp/` | The route that answers MCP requests |
 | `app/api/chat/` | The shared chat |
 | `app/page.tsx`, `components/` | The page |
+| `art/` | The drawings of the page and the widget |
 | `lib/` | The chat limits, the browser-only path for a visitor's key, and the forms |
 | `tests/` | Tests for the server, and in `tests/e2e/` for the page |
 
