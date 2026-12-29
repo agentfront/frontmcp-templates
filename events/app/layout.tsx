@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from 'next';
 import { Inter, Source_Code_Pro } from 'next/font/google';
 import type { ReactNode } from 'react';
 
-import { artDefs } from '@/art/harbour';
-import { harbourCss } from '@/art/harbour-styles';
+import { artDefs } from '@/art/harbor';
+import { harborCss } from '@/art/harbor-styles';
 import { artCss } from '@/art/styles';
 
 import './globals.css';
@@ -27,7 +27,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${code.variable}`}>
       <body>
-        <style>{artCss + harbourCss}</style>
+        <style>{artCss + harborCss}</style>
         <svg className="art absolute size-0" aria-hidden="true" dangerouslySetInnerHTML={{ __html: artDefs }} />
         {children}
       </body>

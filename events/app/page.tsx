@@ -2,11 +2,11 @@ import { BotIdClient } from 'botid/client';
 
 import { Build } from '@/components/build';
 import { Connect } from '@/components/connect';
-import { Harbour } from '@/components/harbour';
+import { Harbor } from '@/components/harbor';
 import { SiteFooter, SiteHeader } from '@/components/site-frame';
 import { Story } from '@/components/story';
 import { Workbench } from '@/components/workbench';
-import { modeOf } from '@/harbour/access';
+import { modeOf } from '@/harbor/access';
 import { HAS_BOT_CHECK, isSharedChatOn } from '@/lib/chat-limits';
 import { sourcesOfTools } from '@/lib/source';
 
@@ -23,7 +23,7 @@ export default function Page() {
       <SiteHeader />
       <main>
         {isPrivate && <Story />}
-        <Harbour isPage={!isPrivate} />
+        <Harbor isPage={!isPrivate} />
         <Workbench sources={sourcesOfTools()} sharedChat={sharedChat} />
         <Build />
         <Connect mode={modeOf()} />

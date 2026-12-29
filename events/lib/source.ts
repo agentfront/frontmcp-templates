@@ -19,7 +19,7 @@ export const sourcesOfTools = (): Record<string, SourceFile> =>
 
 export const sourceOfEvent = (): SourceFile => ({ path: 'mcp/events/ship-arrived.ts', code: read(join(process.cwd(), 'mcp/events/ship-arrived.ts')) });
 
-export const sourceOfPublish = (): SourceFile => ({ path: 'harbour/publish.ts', code: read(join(process.cwd(), 'harbour/publish.ts')) });
+export const sourceOfPublish = (): SourceFile => ({ path: 'harbor/publish.ts', code: read(join(process.cwd(), 'harbor/publish.ts')) });
 
 /** A file the page teaches, with the path to save it at. */
 export const sourceOfGuide = (file: string, path: string): SourceFile => ({ path, code: read(join(process.cwd(), 'guide', file)) });

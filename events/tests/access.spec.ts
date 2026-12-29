@@ -2,7 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { harbourIdOf } from '@/harbour/access';
+import { harborIdOf } from '@/harbor/access';
 import { PAGE_APP } from '@/mcp/ai-apps';
 
 import { openSite, type Browser } from './helpers/site';
@@ -40,7 +40,7 @@ async function openSignIn(browser: Browser, clientId: string, redirectUri = CHAT
 const press = (browser: Browser, signIn: string, fields: Record<string, string> = {}, origin?: string) =>
   browser.fetch('/oauth/callback', { method: 'POST', headers: FORM, body: new URLSearchParams({ pending_auth_id: signIn, ...fields }).toString(), origin });
 
-/** Whose harbour a token opens. */
+/** Whose harbor a token opens. */
 async function subOf(answer: Response, clientId: string, verifier: string): Promise<string> {
   const code = new URL(answer.headers.get('location')!).searchParams.get('code')!;
   const body = new URLSearchParams({ client_id: clientId, redirect_uri: CHATGPT, grant_type: 'authorization_code', code, code_verifier: verifier });
@@ -48,21 +48,21 @@ async function subOf(answer: Response, clientId: string, verifier: string): Prom
   return JSON.parse(Buffer.from(tokens.access_token.split('.')[1]!, 'base64url').toString()).sub;
 }
 
-describe('a visitor with a private harbour', () => {
+describe('a visitor with a private harbor', () => {
   it('gets a secret in a cookie, and nothing on the page has it', async () => {
     const browser = site.openBrowser();
-    const response = await browser.post('/api/harbour');
+    const response = await browser.post('/api/harbor');
     const cookie = response.headers.get('set-cookie')!;
-    expect(cookie).toMatch(/^harbour=[\w-]{43};/);
+    expect(cookie).toMatch(/^harbor=[\w-]{43};/);
     expect(cookie).toMatch(/HttpOnly/i);
     expect(cookie).toMatch(/SameSite=strict/i);
-    const secret = browser.cookies.get('harbour')!;
+    const secret = browser.cookies.get('harbor')!;
     expect(await response.text()).not.toContain(secret);
     const { inbox } = await browser.signIn();
-    expect(inbox.url).toBe(`${site.origin}/api/app/letters/${harbourIdOf(secret)}`);
+    expect(inbox.url).toBe(`${site.origin}/api/app/letters/${harborIdOf(secret)}`);
   });
 
-  it('connects ChatGPT to the harbour of the browser that presses the button', async () => {
+  it('connects ChatGPT to the harbor of the browser that presses the button', async () => {
     const [person, clientId] = [site.openBrowser(), (await register()).clientId];
     await person.open();
     const { page, signIn, verifier } = await openSignIn(person, clientId);
@@ -70,27 +70,27 @@ describe('a visitor with a private harbour', () => {
     expect(page).toContain('<strong>chatgpt.com</strong>');
     const answer = await press(person, signIn);
     expect(answer.headers.get('location')).toMatch(/^https:\/\/chatgpt\.com\/connector_platform_oauth_redirect\?/);
-    expect(await subOf(answer, clientId, verifier)).toBe(harbourIdOf(person.cookies.get('harbour')!));
+    expect(await subOf(answer, clientId, verifier)).toBe(harborIdOf(person.cookies.get('harbor')!));
   });
 
-  it('gets a harbour at the sign-in, when this browser was never here', async () => {
+  it('gets a harbor at the sign-in, when this browser was never here', async () => {
     const [person, clientId] = [site.openBrowser(), (await register()).clientId];
     const { signIn, verifier } = await openSignIn(person, clientId);
-    expect(person.cookies.has('harbour')).toBe(false);
+    expect(person.cookies.has('harbor')).toBe(false);
     const answer = await press(person, signIn);
-    expect(await subOf(answer, clientId, verifier)).toBe(harbourIdOf(person.cookies.get('harbour')!));
+    expect(await subOf(answer, clientId, verifier)).toBe(harborIdOf(person.cookies.get('harbor')!));
   });
 });
 
 describe('a stranger', () => {
-  it('gets no harbour from the address, the public id and the link to the sign-in', async () => {
+  it('gets no harbor from the address, the public id and the link to the sign-in', async () => {
     const [person, stranger] = [site.openBrowser(), site.openBrowser()];
     await person.open();
     await person.letIn('Aurora');
     const id = (await person.signIn()).inbox.url.split('/').at(-1)!;
     for (const guess of [id, 'a'.repeat(43), '']) {
-      stranger.cookies.set('harbour', guess);
-      expect((await stranger.post('/api/harbour/ships', { ship: 'Marigold' })).status).toBe(guess.length === 43 ? 200 : 401);
+      stranger.cookies.set('harbor', guess);
+      expect((await stranger.post('/api/harbor/ships', { ship: 'Marigold' })).status).toBe(guess.length === 43 ? 200 : 401);
     }
     expect((await person.open()).arrivals.map(({ ship }) => ship)).toEqual(['Aurora']);
     expect((await fetch(`${site.origin}/mcp`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).status).toBe(401);
@@ -112,7 +112,7 @@ describe('a stranger', () => {
     const { signIn } = await openSignIn(person, clientId);
     const answer = await press(person, signIn, {}, 'https://evil.example');
     expect(answer.headers.get('location')).toBeNull();
-    expect(person.cookies.has('harbour')).toBe(false);
+    expect(person.cookies.has('harbor')).toBe(false);
   });
 
   it('can not use the name of the page itself, or an address that is not on the list', async () => {
@@ -133,10 +133,10 @@ describe('a stranger', () => {
 });
 
 it.each([
-  ['POST', '/api/harbour'],
-  ['DELETE', '/api/harbour'],
-  ['POST', '/api/harbour/ships'],
-  ['POST', '/api/harbour/clear'],
+  ['POST', '/api/harbor'],
+  ['DELETE', '/api/harbor'],
+  ['POST', '/api/harbor/ships'],
+  ['POST', '/api/harbor/clear'],
   ['POST', '/api/app/sign-in'],
 ])('refuses %s %s from another site', async (method, path) => {
   const person = site.openBrowser();
@@ -149,13 +149,13 @@ it.each([
 });
 
 describe('with a password', () => {
-  it('has one harbour, for whoever knows it, on the page and in an AI app', async () => {
-    vi.stubEnv('HARBOUR_PASSWORD', PASSWORD);
+  it('has one harbor, for whoever knows it, on the page and in an AI app', async () => {
+    vi.stubEnv('HARBOR_PASSWORD', PASSWORD);
     const master = site.openBrowser();
-    expect(await (await master.fetch('/api/harbour')).json()).toEqual({ mode: 'password', needs: 'password' });
-    expect((await master.post('/api/harbour', { password: 'a wrong one' })).status).toBe(401);
-    expect((await master.post('/api/harbour', { password: PASSWORD })).status).toBe(200);
-    expect((await master.post('/api/harbour/ships', { ship: 'Aurora' })).status).toBe(200);
+    expect(await (await master.fetch('/api/harbor')).json()).toEqual({ mode: 'password', needs: 'password' });
+    expect((await master.post('/api/harbor', { password: 'a wrong one' })).status).toBe(401);
+    expect((await master.post('/api/harbor', { password: PASSWORD })).status).toBe(200);
+    expect((await master.post('/api/harbor/ships', { ship: 'Aurora' })).status).toBe(200);
 
     const { clientId } = await register();
     const wrong = await openSignIn(master, clientId);
@@ -164,8 +164,8 @@ describe('with a password', () => {
     const { signIn, verifier } = await openSignIn(master, clientId);
     expect(await subOf(await press(master, signIn, { password: PASSWORD }), clientId, verifier)).toBe('main');
 
-    vi.stubEnv('HARBOUR_PASSWORD', 'another-one-for-tests');
-    expect(await (await master.fetch('/api/harbour')).json()).toMatchObject({ needs: 'password' });
+    vi.stubEnv('HARBOR_PASSWORD', 'another-one-for-tests');
+    expect(await (await master.fetch('/api/harbor')).json()).toMatchObject({ needs: 'password' });
   });
 });
 
@@ -187,7 +187,7 @@ describe('a deployment', () => {
     pretend(settings);
     const person = site.openBrowser();
     expect(await person.open()).toMatchObject({ missing, arrivals: [], letters: [] });
-    for (const path of ['/api/harbour/ships', '/api/app/sign-in', '/mcp', '/events/publish', '/oauth/register']) {
+    for (const path of ['/api/harbor/ships', '/api/app/sign-in', '/mcp', '/events/publish', '/oauth/register']) {
       const response = await person.post(path, { ship: 'Aurora' });
       expect([path, response.status]).toEqual([path, 503]);
       expect(await response.text()).toContain(words);

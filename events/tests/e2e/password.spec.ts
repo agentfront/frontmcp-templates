@@ -1,13 +1,13 @@
 import { expect } from '@playwright/test';
 
-import { letters, requests, shipRow, test } from '../helpers/harbour-page';
+import { letters, requests, shipRow, test } from '../helpers/harbor-page';
 
 const PASSWORD = 'made-up-for-tests-only';
 
-test('one harbour, which only the password opens', async ({ page, browser, baseURL }) => {
+test('one harbor, which only the password opens', async ({ page, browser, baseURL }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Every letter has a seal.');
-  await expect(requests(page)).toContainText('Sign in to the harbour above first.');
+  await expect(requests(page)).toContainText('Sign in to the harbor above first.');
 
   await letters(page).getByLabel('Password').fill('a wrong password');
   await letters(page).getByRole('button', { name: 'Sign in' }).click();
@@ -32,10 +32,10 @@ test('one harbour, which only the password opens', async ({ page, browser, baseU
 test('stops guessing after five tries, also with the right password', async ({ request, baseURL }) => {
   const statuses: number[] = [];
   for (let attempt = 0; attempt < 6; attempt++) {
-    const response = await request.post('/api/harbour', { headers: { origin: baseURL! }, data: { password: `guess ${attempt}` } });
+    const response = await request.post('/api/harbor', { headers: { origin: baseURL! }, data: { password: `guess ${attempt}` } });
     statuses.push(response.status());
   }
   expect(statuses).toEqual([401, 401, 401, 401, 401, 429]);
-  const right = await request.post('/api/harbour', { headers: { origin: baseURL! }, data: { password: PASSWORD } });
+  const right = await request.post('/api/harbor', { headers: { origin: baseURL! }, data: { password: PASSWORD } });
   expect(right.status()).toBe(429);
 });

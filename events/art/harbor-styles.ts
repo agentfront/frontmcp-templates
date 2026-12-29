@@ -1,5 +1,5 @@
-/** The harbour, its ships and its birds. `data-chat` says whether the chat sleeps, and `data-phone` whether a letter came. */
-export const harbourCss = `
+/** The harbor, its ships and its birds. `data-chat` says whether the chat sleeps, and `data-phone` whether a letter came. */
+export const harborCss = `
 :root {
   --art-water: light-dark(#d5e8f5, #22384a);
   --art-red: light-dark(#cf3d30, #f0675a);

@@ -2,33 +2,33 @@ import { createServer, type IncomingMessage } from 'node:http';
 
 import { NextRequest } from 'next/server';
 
-import { POST as receiveLetter } from '@/app/api/app/letters/[harbour]/route';
+import { POST as receiveLetter } from '@/app/api/app/letters/[harbor]/route';
 import { POST as signInThisPage } from '@/app/api/app/sign-in/route';
-import { POST as clearHarbour } from '@/app/api/harbour/clear/route';
-import { DELETE as signOut, GET as viewHarbour, POST as openHarbour } from '@/app/api/harbour/route';
-import { POST as letShipIn } from '@/app/api/harbour/ships/route';
+import { POST as clearHarbor } from '@/app/api/harbor/clear/route';
+import { DELETE as signOut, GET as viewHarbor, POST as openHarbor } from '@/app/api/harbor/route';
+import { POST as letShipIn } from '@/app/api/harbor/ships/route';
 import { POST as publishEvent } from '@/app/events/publish/route';
 import { GET as answerMcp } from '@/app/mcp/[[...path]]/route';
 import { GET as answerOauth } from '@/app/oauth/[...path]/route';
 import { askServer, followRequest, unfollowRequest, type SignedIn } from '@/lib/ai-app';
-import type { OpenHarbour } from '@/lib/my-harbour';
+import type { OpenHarbor } from '@/lib/my-harbor';
 import type { ShipName } from '@/mcp/ships';
 
 type Answer = (request: NextRequest) => Response | Promise<Response>;
 
 const ROUTES: Record<string, Answer> = {
-  'GET /api/harbour': viewHarbour,
-  'POST /api/harbour': openHarbour,
-  'DELETE /api/harbour': signOut,
-  'POST /api/harbour/ships': letShipIn,
-  'POST /api/harbour/clear': clearHarbour,
+  'GET /api/harbor': viewHarbor,
+  'POST /api/harbor': openHarbor,
+  'DELETE /api/harbor': signOut,
+  'POST /api/harbor/ships': letShipIn,
+  'POST /api/harbor/clear': clearHarbor,
   'POST /api/app/sign-in': signInThisPage,
   'POST /events/publish': publishEvent,
 };
 
 function findRoute(method: string, path: string): Answer {
   const letters = /^\/api\/app\/letters\/([^/]+)$/.exec(path);
-  if (letters) return (request) => receiveLetter(request, { params: Promise.resolve({ harbour: letters[1]! }) });
+  if (letters) return (request) => receiveLetter(request, { params: Promise.resolve({ harbor: letters[1]! }) });
   if (path.startsWith('/oauth/')) return answerOauth;
   if (path.startsWith('/mcp')) return answerMcp;
   return ROUTES[`${method} ${path}`] ?? (() => new Response(null, { status: 404 }));
@@ -44,6 +44,8 @@ async function readBody(incoming: IncomingMessage): Promise<Uint8Array<ArrayBuff
 export async function openSite(place: number) {
   const port = Number(process.env.TEST_PORT ?? 4370) + place;
   const origin = `http://localhost:${port}`;
+  // As `next start` does
+  process.env.PORT = String(port);
   const server = createServer(async (incoming, outgoing) => {
     const { method = 'GET', url = '/' } = incoming;
     const headers = Object.entries(incoming.headers).map(([name, value]) => [name, String(value)] as [string, string]);
@@ -75,8 +77,8 @@ export class Browser {
 
   post = (path: string, body: object = {}, origin?: string) => this.fetch(path, { method: 'POST', body: JSON.stringify(body), origin });
 
-  async open(): Promise<OpenHarbour> {
-    return (await this.post('/api/harbour')).json() as Promise<OpenHarbour>;
+  async open(): Promise<OpenHarbor> {
+    return (await this.post('/api/harbor')).json() as Promise<OpenHarbor>;
   }
 
   /** What the page holds after its sign-in. */
@@ -94,10 +96,10 @@ export class Browser {
   follow = async (ship: ShipName) => this.ask('events/subscribe', followRequest(ship, await this.signIn()));
   unfollow = async (ship: ShipName) => this.ask('events/unsubscribe', unfollowRequest(ship, await this.signIn()));
 
-  async letIn(ship: ShipName): Promise<OpenHarbour> {
-    const response = await this.post('/api/harbour/ships', { ship });
+  async letIn(ship: ShipName): Promise<OpenHarbor> {
+    const response = await this.post('/api/harbor/ships', { ship });
     if (!response.ok) throw new Error(`${response.status} ${await response.text()}`);
-    return response.json() as Promise<OpenHarbour>;
+    return response.json() as Promise<OpenHarbor>;
   }
 
   /** The letters after a moment: one process sends them right after it answered. */

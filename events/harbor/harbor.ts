@@ -1,4 +1,4 @@
-import type { Arrival, Letter } from '@/lib/harbour-view';
+import type { Arrival, Letter } from '@/lib/harbor-view';
 import type { Ship } from '@/mcp/ships';
 
 import { openStore } from './open-store';
@@ -8,7 +8,7 @@ import type { Store } from './store';
 export type Announce = (ship: Ship) => Promise<{ matched: number }>;
 
 /** The ships and the letters of one person. */
-export class Harbour {
+export class Harbor {
   constructor(
     private readonly store: Store,
     readonly id: string,
@@ -41,8 +41,8 @@ export class Harbour {
   clear = () => this.store.clear(this.id);
 }
 
-/** The harbour with this id, or nothing when this deployment can't remember anything. */
-export function openHarbour(id: string): Harbour | undefined {
+/** The harbor with this id, or nothing when this deployment can't remember anything. */
+export function openHarbor(id: string): Harbor | undefined {
   const store = openStore();
-  return store && new Harbour(store, id);
+  return store && new Harbor(store, id);
 }

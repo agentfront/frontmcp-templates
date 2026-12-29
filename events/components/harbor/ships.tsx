@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import type { Arrival } from '@/lib/harbour-view';
+import type { Arrival } from '@/lib/harbor-view';
 import { follow, letIn, unfollow, useFollowing } from '@/lib/page-app';
 import { SHIP_NAMES, ships, type ShipName } from '@/mcp/ships';
 

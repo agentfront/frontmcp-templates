@@ -1,6 +1,6 @@
 import type { Redis } from '@upstash/redis';
 
-import { HARBOUR_SECONDS, LETTERS_KEPT, type Store } from './store';
+import { HARBOR_SECONDS, LETTERS_KEPT, type Store } from './store';
 
 /** Adds an entry in one step, so the same ship or the same letter can never come twice. */
 const ADD_ONCE_SCRIPT = `
@@ -22,34 +22,34 @@ local ids = redis.call('LRANGE', KEYS[2], 0, -1)
 if #ids == 0 then return {} end
 return redis.call('HMGET', KEYS[1], unpack(ids))`;
 
-const arrivalsOf = (harbour: string) => `harbour:{${harbour}}:arrivals`;
-const lettersOf = (harbour: string) => [`harbour:{${harbour}}:letters`, `harbour:{${harbour}}:letters-in-order`];
-const sessionOf = (key: string) => `harbour:session:${key}`;
+const arrivalsOf = (harbor: string) => `harbor:{${harbor}}:arrivals`;
+const lettersOf = (harbor: string) => [`harbor:{${harbor}}:letters`, `harbor:{${harbor}}:letters-in-order`];
+const sessionOf = (key: string) => `harbor:session:${key}`;
 
 type Commands = Pick<Redis, 'eval' | 'hvals' | 'hset' | 'hdel' | 'del' | 'set' | 'exists'>;
 
 /** For a deployment, where every request may run on another machine. */
 export const redisStore = (redis: Commands): Store => ({
-  arrivals: async (harbour) => ((await redis.hvals(arrivalsOf(harbour))) ?? []) as string[],
-  arrive: async (harbour, ship, arrival) => Number(await redis.eval(ADD_ONCE_SCRIPT, [arrivalsOf(harbour)], [ship, arrival, HARBOUR_SECONDS])) === 1,
+  arrivals: async (harbor) => ((await redis.hvals(arrivalsOf(harbor))) ?? []) as string[],
+  arrive: async (harbor, ship, arrival) => Number(await redis.eval(ADD_ONCE_SCRIPT, [arrivalsOf(harbor)], [ship, arrival, HARBOR_SECONDS])) === 1,
 
-  async updateArrival(harbour, ship, arrival) {
-    await redis.hset(arrivalsOf(harbour), { [ship]: arrival });
+  async updateArrival(harbor, ship, arrival) {
+    await redis.hset(arrivalsOf(harbor), { [ship]: arrival });
   },
 
-  async leave(harbour, ship) {
-    await redis.hdel(arrivalsOf(harbour), ship);
+  async leave(harbor, ship) {
+    await redis.hdel(arrivalsOf(harbor), ship);
   },
 
-  keepLetter: async (harbour, id, letter) => Number(await redis.eval(KEEP_LETTER_SCRIPT, lettersOf(harbour), [id, letter, HARBOUR_SECONDS, LETTERS_KEPT])) === 1,
+  keepLetter: async (harbor, id, letter) => Number(await redis.eval(KEEP_LETTER_SCRIPT, lettersOf(harbor), [id, letter, HARBOR_SECONDS, LETTERS_KEPT])) === 1,
 
-  async letters(harbour) {
-    const letters = (await redis.eval(LETTERS_SCRIPT, lettersOf(harbour), [])) as (string | null)[];
+  async letters(harbor) {
+    const letters = (await redis.eval(LETTERS_SCRIPT, lettersOf(harbor), [])) as (string | null)[];
     return letters.filter((letter) => letter !== null).reverse();
   },
 
-  async clear(harbour) {
-    await redis.del(arrivalsOf(harbour), ...lettersOf(harbour));
+  async clear(harbor) {
+    await redis.del(arrivalsOf(harbor), ...lettersOf(harbor));
   },
 
   async startSession(key, seconds) {

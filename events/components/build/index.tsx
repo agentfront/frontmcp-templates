@@ -25,7 +25,7 @@ npx vercel --prod
 
 const PASSWORD = `openssl rand -base64 24   # makes a good password. Keep it in your password manager
 
-npx vercel env add HARBOUR_PASSWORD production
+npx vercel env add HARBOR_PASSWORD production
 npx vercel --prod`;
 
 const AUDIENCE = `audience: { sub: customerId }              // this person, when they asked

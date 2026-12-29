@@ -1,4 +1,4 @@
-import { publish } from '@/harbour/publish';
+import { publish } from '@/harbor/publish';
 
 interface Order {
   id: string;

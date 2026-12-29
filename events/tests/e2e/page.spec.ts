@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 
-import { letters, openStill, requests, shipRow, talk, test, who, yourTurn } from '../helpers/harbour-page';
+import { letters, openStill, requests, shipRow, talk, test, who, yourTurn } from '../helpers/harbor-page';
 
 test('asks once, and the server speaks first when the ship comes in', async ({ page }) => {
   await openStill(page);
@@ -47,7 +47,7 @@ test('moves, starts again in the middle of the flight, and still tells the truth
   await expect(talk(page)).toContainText('The Aurora is at pier 1', { timeout: 20_000 });
 });
 
-test('the ships below and the harbour above are the same', async ({ page }) => {
+test('the ships below and the harbor above are the same', async ({ page }) => {
   await openStill(page);
   await shipRow(page, 'Aurora').getByRole('button').click();
   await expect(talk(page)).toContainText('The Aurora is at pier 1');
@@ -117,7 +117,7 @@ test('calls the tools', async ({ page }) => {
   await expect(answer).toContainText('class ListShipsTool');
 });
 
-test('nobody else sees this harbour', async ({ page, browser, baseURL }) => {
+test('nobody else sees this harbor', async ({ page, browser, baseURL }) => {
   await openStill(page);
   await yourTurn(page).getByRole('button').click();
   await expect(letters(page)).toContainText('Letters to this page (1)');
@@ -141,7 +141,7 @@ test('says so when the server does not answer, and recovers', async ({ page }) =
   await expect(letters(page)).toContainText('Updates by itself');
 });
 
-test('an AI app signs in with one click, and gets the harbour of this browser', async ({ page, request, baseURL }) => {
+test('an AI app signs in with one click, and gets the harbor of this browser', async ({ page, request, baseURL }) => {
   await openStill(page);
   const redirect = 'http://localhost:33418/callback';
   const registered = await request.post('/oauth/register', { data: { client_name: 'Made-up app', redirect_uris: [redirect], token_endpoint_auth_method: 'none' } });
@@ -177,7 +177,7 @@ test('fits the screen, keeps its secret from scripts, and logs no errors', async
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   expect(await page.evaluate(() => document.cookie)).toBe('');
   const [cookie] = await context.cookies();
-  expect(cookie).toMatchObject({ name: 'harbour', httpOnly: true, sameSite: 'Strict' });
+  expect(cookie).toMatchObject({ name: 'harbor', httpOnly: true, sameSite: 'Strict' });
   expect(await page.content()).not.toContain(cookie!.value);
   expect(errors).toEqual([]);
 });

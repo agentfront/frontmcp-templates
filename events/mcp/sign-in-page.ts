@@ -1,7 +1,7 @@
-import { artDefs, signInArt } from '@/art/harbour';
-import { harbourCss } from '@/art/harbour-styles';
+import { artDefs, signInArt } from '@/art/harbor';
+import { harborCss } from '@/art/harbor-styles';
 import { artCss } from '@/art/styles';
-import { modeOf } from '@/harbour/access';
+import { modeOf } from '@/harbor/access';
 
 /** What FrontMCP says about a sign-in. */
 interface SignIn {
@@ -28,8 +28,8 @@ function describePlace(redirectUri: string | undefined): string {
 }
 
 const PASSWORD = `
-      <input type="text" name="username" value="harbour-master" autocomplete="username" hidden>
-      <label for="password">Password of this harbour</label>
+      <input type="text" name="username" value="harbor-master" autocomplete="username" hidden>
+      <label for="password">Password of this harbor</label>
       <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>`;
 
 /** The page an AI app opens to be let in. It says who asks, where it goes back to, and what it gets. */
@@ -46,7 +46,7 @@ export function signInPage({ clientName, clientListed, redirectUri, pendingAuthI
   <meta http-equiv="Content-Security-Policy" content="${escape(policy)}">
   <title>Connect ${name}</title>
   <link rel="icon" href="/icon.svg">
-  <style>${artCss}${harbourCss}${CSS}</style>
+  <style>${artCss}${harborCss}${CSS}</style>
 </head>
 <body>
   <main>
@@ -55,7 +55,7 @@ export function signInPage({ clientName, clientListed, redirectUri, pendingAuthI
       <h1><span>${name}</span> wants to hear when your ships come in</h1>
       <dl>
         <div><dt>It goes back to</dt><dd><strong>${destination}</strong></dd></div>
-        <div><dt>It gets</dt><dd>${hasPassword ? 'the harbour of this server' : 'the harbour of this browser, and no other'}</dd></div>
+        <div><dt>It gets</dt><dd>${hasPassword ? 'the harbor of this server' : 'the harbor of this browser, and no other'}</dd></div>
         <div><dt>It can</dt><dd>look at your ships, and ask to be told about them</dd></div>
         <div><dt>It can’t</dt><dd>let a ship in</dd></div>
       </dl>
@@ -65,7 +65,7 @@ export function signInPage({ clientName, clientListed, redirectUri, pendingAuthI
       <input type="hidden" name="pending_auth_id" value="${escape(pendingAuthId)}">${hasPassword ? PASSWORD : ''}
       <button type="submit">Connect</button>
       </form>
-      <p class="no"><a href="/">No, take me to the harbour</a></p>
+      <p class="no"><a href="/">No, take me to the harbor</a></p>
     </div>
   </main>
 </body>

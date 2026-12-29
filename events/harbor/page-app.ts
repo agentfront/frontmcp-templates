@@ -8,8 +8,8 @@ import { secretFor } from './secrets';
 const FORM = 'application/x-www-form-urlencoded';
 
 /** Signs the page's own chat in, step by step as ChatGPT does it, but without the network in between. */
-export async function signInPageApp(origin: string, harbour: string): Promise<string> {
-  const ask = (path: string, init?: RequestInit) => handleServerRequest(new Request(origin + path, init), { harbour, isThisApp: true });
+export async function signInPageApp(origin: string, harbor: string): Promise<string> {
+  const ask = (path: string, init?: RequestInit) => handleServerRequest(new Request(origin + path, init), { harbor, isThisApp: true });
   const verifier = randomBytes(32).toString('base64url');
   const client = { client_id: PAGE_APP.clientId, redirect_uri: PAGE_APP.redirectUri };
   const challenge = createHash('sha256').update(verifier).digest('base64url');
@@ -27,8 +27,8 @@ export async function signInPageApp(origin: string, harbour: string): Promise<st
   return ((await tokens.json()) as { access_token: string }).access_token;
 }
 
-/** The secret this harbour's letters to the page are signed with. An AI app makes up its own, in the same form. */
-export const letterSecretOf = (harbour: string) => `whsec_${secretFor(`letters:${harbour}`).toString('base64')}`;
+/** The secret this harbor's letters to the page are signed with. An AI app makes up its own, in the same form. */
+export const letterSecretOf = (harbor: string) => `whsec_${secretFor(`letters:${harbor}`).toString('base64')}`;
 
 /** Where the page gets its letters. */
-export const inboxOf = (origin: string, harbour: string) => ({ url: `${origin}/api/app/letters/${harbour}`, secret: letterSecretOf(harbour) });
+export const inboxOf = (origin: string, harbor: string) => ({ url: `${origin}/api/app/letters/${harbor}`, secret: letterSecretOf(harbor) });

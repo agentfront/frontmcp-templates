@@ -1,4 +1,4 @@
-import type { Missing } from '@/harbour/setup';
+import type { Missing } from '@/harbor/setup';
 
 const WORDS: Record<Missing, { title: string; text: string; steps: string[] }> = {
   store: {

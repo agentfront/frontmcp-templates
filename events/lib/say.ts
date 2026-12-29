@@ -1,4 +1,4 @@
-import type { Letter } from './harbour-view';
+import type { Letter } from './harbor-view';
 
 /** A letter about a ship, in one sentence. */
 export const tellArrival = ({ data: { ship, cargo, pier } }: Pick<Letter, 'data'>) => `The ${String(ship)} is at pier ${String(pier)}, with ${String(cargo)}.`;

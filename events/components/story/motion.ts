@@ -1,6 +1,6 @@
 export const prefersStillness = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Something newer took over the harbour. */
+/** Something newer took over the harbor. */
 export class Superseded extends Error {}
 
 /** Distances for each second, and how softly something starts and stops. */
@@ -14,7 +14,7 @@ const LONGEST_FRAME = 40;
 const HURRY = 1.7;
 
 /** Something that goes along a line. `goTo` only changes where it goes, so a new order in the middle of the way needs no jump. */
-export class Traveller {
+export class Traveler {
   private speed = 0;
   private target: number;
   private hurry = 1;

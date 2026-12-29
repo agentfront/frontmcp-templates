@@ -2,7 +2,7 @@ import type { NextRequest, NextResponse } from 'next/server';
 
 import { originOf } from '@/lib/origin';
 
-import { HARBOUR_COOKIE, harbourOfBrowser, MASTER_COOKIE, SIGNED_IN_SECONDS } from './access';
+import { HARBOR_COOKIE, harborOfBrowser, MASTER_COOKIE, SIGNED_IN_SECONDS } from './access';
 
 const YEAR = 365 * 24 * 60 * 60;
 
@@ -12,10 +12,10 @@ function setCookie(response: NextResponse, request: NextRequest, name: string, v
   return response;
 }
 
-/** Gives this browser the key to a harbour of its own. */
-export const giveHarbour = (response: NextResponse, request: NextRequest, secret: string) => setCookie(response, request, HARBOUR_COOKIE, secret, YEAR);
+/** Gives this browser the key to a harbor of its own. */
+export const giveHarbor = (response: NextResponse, request: NextRequest, secret: string) => setCookie(response, request, HARBOR_COOKIE, secret, YEAR);
 
-/** Keeps the harbour master signed in, or signs them out without a secret. */
+/** Keeps the harbor master signed in, or signs them out without a secret. */
 export const keepSignedIn = (response: NextResponse, request: NextRequest, secret = '') => setCookie(response, request, MASTER_COOKIE, secret, secret ? SIGNED_IN_SECONDS : 0);
 
-export const harbourOf = (request: NextRequest) => harbourOfBrowser((name) => request.cookies.get(name)?.value);
+export const harborOf = (request: NextRequest) => harborOfBrowser((name) => request.cookies.get(name)?.value);

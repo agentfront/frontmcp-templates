@@ -1,4 +1,4 @@
-import { COURSES, SPOTS } from '@/art/harbour';
+import { COURSES, SPOTS } from '@/art/harbor';
 import { cutter, freighter, pirateBoat } from '@/art/ship';
 
 import { Bird, LooseLetter, type Spot } from './bird';
@@ -10,8 +10,8 @@ export type Captain = 'Aurora' | 'Marigold' | 'Pirates';
 /** Where the beam points, in degrees: at the waiting ships, at the pier and at the phone. */
 const BEAM = { outside: 22, pier: 66, phone: 115 };
 
-/** Everything that moves in the harbour, and the one clock that moves it. */
-export class HarbourScene {
+/** Everything that moves in the harbor, and the one clock that moves it. */
+export class HarborScene {
   private readonly vessels: Record<Captain, Vessel>;
   private readonly gull: Bird;
   private readonly parrot: Bird;

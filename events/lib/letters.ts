@@ -1,4 +1,4 @@
-import type { Letter } from './harbour-view';
+import type { Letter } from './harbor-view';
 import { signInPage } from './page-app';
 
 const encoder = new TextEncoder();

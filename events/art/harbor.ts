@@ -173,7 +173,7 @@ export const artDefs = `<defs>
 const foam = (width: number, depth: number, radius: number) => onTop(0, `<rect class="foam wide" x="-13" y="-13" width="${width + 26}" height="${depth + 26}" rx="${radius + 13}"/><rect class="foam" x="-6" y="-6" width="${width + 12}" height="${depth + 12}" rx="${radius + 6}"/>`);
 
 /** Everything that stands still. The ships sail in `.ships-behind` and `.ships`, and what flies is in `.sky`. */
-export function harbour(): string {
+export function harbor(): string {
   const { width, depth } = SHORE;
   const palms = { left: project(onChat(114, 26)), right: project(onChat(234, 34)) };
   const rope = (spot: readonly [number, number], side: number) => [spot[0] + side, spot[1] - 40] as const;

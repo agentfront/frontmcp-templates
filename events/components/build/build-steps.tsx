@@ -78,11 +78,11 @@ const STEPS: { id: StepId; title: string; text: string; draw: () => string; note
   {
     id: 'password',
     title: 'Close the door',
-    text: 'One harbour, behind a password.',
+    text: 'One harbor, behind a password.',
     draw: setPassword,
     note: (
       <>
-        <p>With a password there is one harbour, and everybody who connects an AI app has to type it. Without one, every visitor of the page gets a harbour of their own, as here.</p>
+        <p>With a password there is one harbor, and everybody who connects an AI app has to type it. Without one, every visitor of the page gets a harbor of their own, as here.</p>
         <p>
           For real people, use the sign-in you have already.{' '}
           <a className={LINK} href="https://frontmcp.dev/learn/authenticating-clients">

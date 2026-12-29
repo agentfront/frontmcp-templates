@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { connectFromBrowser } from '@/lib/browser-client';
-import { useMyHarbour } from '@/lib/my-harbour';
+import { useMyHarbor } from '@/lib/my-harbor';
 import { ask } from '@/lib/page-app';
 import type { SourceFile } from '@/lib/source';
 import { describeTool, startCall, type ToolCall, type ToolInfo } from '@/lib/tool-info';
@@ -24,7 +24,7 @@ interface WorkbenchProps {
 
 /** The life of a subscription, every tool of the server, and an assistant that uses both. */
 export function Workbench(props: WorkbenchProps) {
-  const { state, view } = useMyHarbour();
+  const { state, view } = useMyHarbor();
   const isOpen = state !== 'locked' && !view?.missing;
   return (
     <section id="requests" aria-labelledby="requests-title" className="page pt-4 pb-16 sm:pb-24">
@@ -33,7 +33,7 @@ export function Workbench(props: WorkbenchProps) {
         <span className="block">See every request.</span>
       </h2>
       <p className="lead">This page signed in to the server as ChatGPT would. Send the same requests one by one, or ask in the chat and let it wait for you.</p>
-      {isOpen ? <Bench {...props} /> : <p className="card mx-auto mt-12 max-w-xl p-8 text-center text-muted">{view?.missing ? 'This part works as soon as the deployment has everything it needs.' : 'Sign in to the harbour above first.'}</p>}
+      {isOpen ? <Bench {...props} /> : <p className="card mx-auto mt-12 max-w-xl p-8 text-center text-muted">{view?.missing ? 'This part works as soon as the deployment has everything it needs.' : 'Sign in to the harbor above first.'}</p>}
     </section>
   );
 }

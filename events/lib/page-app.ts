@@ -3,8 +3,8 @@ import { useSyncExternalStore } from 'react';
 import type { ShipName } from '@/mcp/ships';
 
 import { askServer, followRequest, unfollowRequest, type Exchange, type SignedIn } from './ai-app';
-import type { Letter } from './harbour-view';
-import { letShipIn, openMyHarbour, readMyHarbour, refreshMyHarbour } from './my-harbour';
+import type { Letter } from './harbor-view';
+import { letShipIn, openMyHarbor, readMyHarbor, refreshMyHarbor } from './my-harbor';
 
 /** The page's own AI app, in this browser. It signs in once, and everything on the page shares it. */
 let signingIn: Promise<SignedIn> | undefined;
@@ -16,7 +16,7 @@ const FIFTY_MINUTES = 50 * 60_000;
 export function signInPage(): Promise<SignedIn> {
   if (Date.now() - signedInAt > FIFTY_MINUTES) signingIn = undefined;
   if (!signingIn) signedInAt = Date.now();
-  signingIn ??= openMyHarbour()
+  signingIn ??= openMyHarbor()
     .then(() => fetch('/api/app/sign-in', { method: 'POST' }))
     .then(async (response) => {
       const body = (await response.json()) as SignedIn & { message?: string };
@@ -98,7 +98,7 @@ export async function unfollow(ship: ShipName): Promise<Exchange> {
 
 /** What the newest arrival of a ship brought to this page's inbox. */
 export function letterAbout(ship: string): Letter | undefined {
-  const { arrivals = [], letters = [] } = readMyHarbour().view ?? {};
+  const { arrivals = [], letters = [] } = readMyHarbor().view ?? {};
   const arrival = arrivals.find((candidate) => candidate.ship === ship);
   return arrival && letters.find(({ data, happenedAt }) => data.ship === ship && happenedAt >= arrival.at);
 }
@@ -107,7 +107,7 @@ const LONGEST_WAIT = 4_000;
 const LOOK_EVERY = 150;
 const SOON = 60_000;
 
-export const isIn = (ship: string) => Boolean(readMyHarbour().view?.arrivals.some((arrival) => arrival.ship === ship));
+export const isIn = (ship: string) => Boolean(readMyHarbor().view?.arrivals.some((arrival) => arrival.ship === ship));
 
 /** Lets a ship in, unless it is in already, and waits for the letter about it when this page follows the ship. */
 export async function letIn(ship: ShipName): Promise<Letter | undefined> {
@@ -119,7 +119,7 @@ export async function letIn(ship: ShipName): Promise<Letter | undefined> {
   if (!until) return undefined;
   for (let waited = 0; waited < LONGEST_WAIT && !letterAbout(ship); waited += LOOK_EVERY) {
     await new Promise((resolve) => setTimeout(resolve, LOOK_EVERY));
-    await refreshMyHarbour();
+    await refreshMyHarbor();
   }
   return letterAbout(ship);
 }

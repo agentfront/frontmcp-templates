@@ -6,7 +6,7 @@ import { POST } from '@/app/api/chat/route';
 const evaluate = vi.hoisted(() => vi.fn());
 vi.mock('@upstash/redis', () => ({ Redis: { fromEnv: () => ({ eval: evaluate }) } }));
 
-const ask = (cookie = `harbour=${'a'.repeat(43)}`) =>
+const ask = (cookie = `harbor=${'a'.repeat(43)}`) =>
   POST(
     new NextRequest('https://example.com/api/chat', {
       method: 'POST',
@@ -48,8 +48,8 @@ it('says when a visitor who reached a limit can come back', async () => {
   expect((await response.json()).message).toContain('4 messages a minute');
 });
 
-it('answers only a browser that has a harbour, so a question can not end in another one', async () => {
+it('answers only a browser that has a harbor, so a question can not end in another one', async () => {
   switchOn();
-  expect((await ask('harbour=guessed')).status).toBe(400);
+  expect((await ask('harbor=guessed')).status).toBe(400);
   expect(evaluate).not.toHaveBeenCalled();
 });

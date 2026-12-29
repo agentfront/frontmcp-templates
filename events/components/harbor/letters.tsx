@@ -1,7 +1,7 @@
 'use client';
 
 import { letter as drawLetter } from '@/art/bird';
-import type { Letter } from '@/lib/harbour-view';
+import type { Letter } from '@/lib/harbor-view';
 import { useFollowing } from '@/lib/page-app';
 import { tellArrival, timeOf, timeToArrive } from '@/lib/say';
 

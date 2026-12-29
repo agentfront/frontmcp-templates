@@ -2,9 +2,9 @@
 
 import { useRef, useState, type FormEvent } from 'react';
 
-import { signIn } from '@/lib/my-harbour';
+import { signIn } from '@/lib/my-harbor';
 
-/** For a deployment with `HARBOUR_PASSWORD`. Whoever knows it is the harbour master. */
+/** For a deployment with `HARBOR_PASSWORD`. Whoever knows it is the harbor master. */
 export function SignIn() {
   const [isBusy, setIsBusy] = useState(false);
   const [problem, setProblem] = useState<string>();
@@ -26,10 +26,10 @@ export function SignIn() {
   return (
     <form className="mx-auto grid max-w-sm gap-4 px-4 py-12 sm:py-16" onSubmit={submit}>
       <p>
-        <span className="block text-xl font-bold tracking-tight">Who is the harbour master?</span>
+        <span className="block text-xl font-bold tracking-tight">Who is the harbor master?</span>
         <span className="text-ink-2">Sign in with the password of this deployment. No AI app knows it.</span>
       </p>
-      <input type="text" autoComplete="username" value="harbour-master" readOnly hidden />
+      <input type="text" autoComplete="username" value="harbor-master" readOnly hidden />
       <div>
         <label htmlFor="password" className="mb-1.5 block text-[15px] font-semibold">
           Password

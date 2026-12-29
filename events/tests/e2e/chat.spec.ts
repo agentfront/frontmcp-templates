@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 
-import { letters, openStill, requests, test } from '../helpers/harbour-page';
+import { letters, openStill, requests, test } from '../helpers/harbor-page';
 
 const FAKE_KEY = 'fake-key-for-tests-0123456789';
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };

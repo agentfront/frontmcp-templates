@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 
-import { letters, openStill, shipRow, test, yourTurn } from '../helpers/harbour-page';
+import { letters, openStill, shipRow, test, yourTurn } from '../helpers/harbor-page';
 
 test('asks on one server, and hears about it from the other', async ({ page, context }, { project }) => {
   await openStill(page);

@@ -2,12 +2,12 @@
 
 import { useState, useSyncExternalStore, type ReactNode } from 'react';
 
-import type { Mode } from '@/lib/harbour-view';
+import type { Mode } from '@/lib/harbor-view';
 
 import { CopyButton } from './copy-button';
 import { Tabs } from './tabs';
 
-const NAME = 'harbour';
+const NAME = 'harbor';
 
 type AppId = 'chatgpt' | 'claude' | 'claude-code' | 'grok-build' | 'vscode';
 
@@ -26,7 +26,7 @@ export function Connect({ mode }: { mode: Mode }) {
         <span className="block">Let the ship in here.</span>
       </h2>
       <p className="lead">
-        Everybody uses the same address. The app opens a sign-in page, and {mode === 'private' ? 'one click there gives it the harbour of this browser.' : 'the password of the harbour lets it in.'}
+        Everybody uses the same address. The app opens a sign-in page, and {mode === 'private' ? 'one click there gives it the harbor of this browser.' : 'the password of the harbor lets it in.'}
       </p>
       <div className="mx-auto mt-10 max-w-3xl">
         <Snippet label="Copy the address" text={url} />

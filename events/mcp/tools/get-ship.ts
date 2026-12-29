@@ -1,6 +1,6 @@
 import { Tool, z } from '@frontmcp/sdk';
 
-import { HarbourTool } from '../harbour-tool';
+import { HarborTool } from '../harbor-tool';
 import { findShip } from '../ships';
 
 @Tool({
@@ -17,10 +17,10 @@ import { findShip } from '../ships';
   },
   annotations: { readOnlyHint: true, openWorldHint: false },
 })
-export class GetShipTool extends HarbourTool {
+export class GetShipTool extends HarborTool {
   async execute({ ship: name }: { ship: string }) {
     const ship = findShip(name) ?? this.fail(`There is no ship ${name}. Call list_ships to see the ones there are.`);
-    const arrival = (await this.harbour.arrivals()).find((candidate) => candidate.ship === ship.name);
+    const arrival = (await this.harbor.arrivals()).find((candidate) => candidate.ship === ship.name);
     const { from, cargo, pier } = ship;
     return { ship: ship.name, from, cargo, pier, isIn: Boolean(arrival), ...(arrival && { arrivedAt: new Date(arrival.at).toISOString() }) };
   }

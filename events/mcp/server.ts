@@ -4,25 +4,26 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 
 import { App, FrontMcpInstance, type WebFetchHandler } from '@frontmcp/sdk';
 
-import { mainSecret, secretFor } from '@/harbour/secrets';
-import { HOW_TO_FIX, isOneProcess, redisAddress, whatIsMissing } from '@/harbour/setup';
+import { mainSecret, secretFor } from '@/harbor/secrets';
+import { HOW_TO_FIX, isOneProcess, redisAddress, whatIsMissing } from '@/harbor/setup';
 import { originOf } from '@/lib/origin';
 
 import { PAGE_APP, RETURN_ADDRESSES } from './ai-apps';
 import { editedAt } from './edited-at';
 import { shipArrived } from './events/ship-arrived';
+import { ownInboxOnly } from './own-inbox-only';
 import { signInPage } from './sign-in-page';
 import { whoSignsIn, type Visitor } from './who-signs-in';
 import { GetShipTool } from './tools/get-ship';
 import { ListShipsTool } from './tools/list-ships';
 
 @App({
-  id: 'harbour',
-  name: 'Harbour',
+  id: 'harbor',
+  name: 'Harbor',
   tools: [ListShipsTool, GetShipTool],
   events: [shipArrived],
 })
-class HarbourApp {}
+class HarborApp {}
 
 const MINUTE = 60_000;
 
@@ -41,7 +42,8 @@ function build(visitor: AsyncLocalStorage<Visitor>): Promise<WebFetchHandler> {
 
   return FrontMcpInstance.createFetchHandler({
     info: { name: 'frontmcp-events', version: '1.0.0' },
-    apps: [HarbourApp],
+    apps: [HarborApp],
+    plugins: isOneProcess() ? [ownInboxOnly(() => visitor.getStore()?.request)] : [],
     auth: {
       mode: 'local',
       login: { render: signInPage, fields: { password: { type: 'password' } } },
@@ -58,7 +60,7 @@ function build(visitor: AsyncLocalStorage<Visitor>): Promise<WebFetchHandler> {
       subscriptions: { defaultTtlMs: 60 * MINUTE, maxPerPrincipal: 10 },
       webhook: {
         allowedCallbacks: ownInboxes(),
-        // Your own computer has no public address, so a letter may go to localhost there
+        // Your own computer has no public address, so letters go to localhost there: see own-inbox-only.ts
         ...(isOneProcess() && { unsafeAllowLocalCallbacks: true, verification: { maxAttemptsPerHost: 1_000 } }),
       },
       publishEndpoint: { enabled: true, secret: publishSecret() },
@@ -78,19 +80,19 @@ interface OpenServer {
 }
 
 // Next.js may load this file once for each route, and all of them need the same server
-const shared = globalThis as { harbourServer?: OpenServer };
+const shared = globalThis as { harborServer?: OpenServer };
 const version = editedAt();
 
 function open() {
-  if (shared.harbourServer?.version !== version) {
+  if (shared.harborServer?.version !== version) {
     const visitor = new AsyncLocalStorage<Visitor>();
     const handler = build(visitor).catch((error: unknown) => {
-      shared.harbourServer = undefined;
+      shared.harborServer = undefined;
       throw error;
     });
-    shared.harbourServer = { visitor, handler, version };
+    shared.harborServer = { visitor, handler, version };
   }
-  return shared.harbourServer!;
+  return shared.harborServer!;
 }
 
 /** Answers everything that is the server's: MCP requests, the sign-in, and events from a backend. */

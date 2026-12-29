@@ -1,6 +1,6 @@
 import { bird, letter } from '@/art/bird';
 
-import { prefersStillness, svg, Traveller, tween } from './motion';
+import { prefersStillness, svg, Traveler, tween } from './motion';
 
 export type Spot = readonly [left: number, top: number];
 
@@ -43,7 +43,7 @@ class Arc {
 /** A bird that brings a letter. It carries it under its feet. */
 export class Bird {
   readonly element: SVGGElement;
-  private readonly traveller = new Traveller(0, PACE);
+  private readonly traveler = new Traveler(0, PACE);
   private arc?: Arc;
   private spot: Spot;
 
@@ -64,8 +64,8 @@ export class Bird {
     this.element.dataset.pose = 'flies';
     // It looks where it goes
     this.element.querySelector('.looks')!.setAttribute('transform', spot[0] > this.spot[0] + 4 ? 'scale(-1 1)' : '');
-    this.traveller.startOver();
-    await this.traveller.goTo(this.arc.length);
+    this.traveler.startOver();
+    await this.traveler.goTo(this.arc.length);
   }
 
   async flyHome(): Promise<void> {
@@ -85,9 +85,9 @@ export class Bird {
   drop = () => this.element.classList.remove('has-letter');
 
   move(milliseconds: number) {
-    if (!this.arc || !this.traveller.isMoving) return;
-    this.traveller.step(milliseconds);
-    this.spot = this.arc.at(this.traveller.distance);
+    if (!this.arc || !this.traveler.isMoving) return;
+    this.traveler.step(milliseconds);
+    this.spot = this.arc.at(this.traveler.distance);
     this.show();
   }
 

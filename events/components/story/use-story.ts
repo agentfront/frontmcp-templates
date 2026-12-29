@@ -2,18 +2,18 @@
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 
-import type { Letter } from '@/lib/harbour-view';
+import type { Letter } from '@/lib/harbor-view';
 import { sendForgery } from '@/lib/letters';
-import { clearMyHarbour, openMyHarbour, readMyHarbour, useMyHarbour } from '@/lib/my-harbour';
+import { clearMyHarbor, openMyHarbor, readMyHarbor, useMyHarbor } from '@/lib/my-harbor';
 import { follow, isIn, letIn, letterAbout } from '@/lib/page-app';
 
-import { HarbourScene, type Captain } from './harbour-scene';
+import { HarborScene, type Captain } from './harbor-scene';
 import { prefersStillness, Superseded } from './motion';
 
 export type Asked = 'Aurora' | 'Marigold';
 
 export interface Telling {
-  /** What the visitor can do next. Nothing while the harbour is busy. */
+  /** What the visitor can do next. Nothing while the harbor is busy. */
   next?: Captain | 'again';
   /** Who is on the way right now. */
   sailing?: Captain;
@@ -39,15 +39,15 @@ const pause = (milliseconds: number) => (prefersStillness() ? Promise.resolve() 
 
 /** What the page has to say about a ship nobody asked about, by the server's own count. */
 function describeSilence(ship: string): string {
-  const letters = readMyHarbour().view?.arrivals.find((arrival) => arrival.ship === ship)?.letters ?? 0;
+  const letters = readMyHarbor().view?.arrivals.find((arrival) => arrival.ship === ship)?.letters ?? 0;
   if (letters === 0) return `The ${ship} is in. Nobody asked about her, so the server sent 0 letters, and the chat sleeps on.`;
   return `The ${ship} is in. This chat did not ask about her, so it sleeps on. The server sent ${letters} to another app of yours.`;
 }
 
-/** Plays the harbour: every step on the screen is a real request, and its real answer decides what happens. */
+/** Plays the harbor: every step on the screen is a real request, and its real answer decides what happens. */
 export function useStory(drawing: RefObject<SVGSVGElement | null>) {
   const [telling, setTelling] = useState<Telling>(START);
-  const harbour = useRef<HarbourScene>(undefined);
+  const harbor = useRef<HarborScene>(undefined);
   const latest = useRef(0);
 
   /** Starts a new part of the story. An older one that still runs says nothing any more. */
@@ -78,10 +78,10 @@ export function useStory(drawing: RefObject<SVGSVGElement | null>) {
     const { tell, wait, fail } = begin();
     try {
       setTelling(START);
-      void harbour.current?.ship('Aurora').sailToWaitingPlace(true);
+      void harbor.current?.ship('Aurora').sailToWaitingPlace(true);
       await wait(SHORT);
       await follow('Aurora');
-      harbour.current?.ring();
+      harbor.current?.ring();
       tell({ isFollowing: true });
       await wait(READ);
       tell({ chat: 'asleep', next: 'Aurora' });
@@ -92,7 +92,7 @@ export function useStory(drawing: RefObject<SVGSVGElement | null>) {
 
   const letShipIn = async (ship: Asked) => {
     const { check, tell, wait, fail } = begin();
-    const scene = harbour.current!;
+    const scene = harbor.current!;
     const vessel = scene.ship(ship);
     scene.begin();
     try {
@@ -119,7 +119,7 @@ export function useStory(drawing: RefObject<SVGSVGElement | null>) {
 
   const letPiratesTry = async () => {
     const { check, tell, wait, fail } = begin();
-    const scene = harbour.current!;
+    const scene = harbor.current!;
     const boat = scene.ship('Pirates');
     scene.begin();
     try {
@@ -140,13 +140,13 @@ export function useStory(drawing: RefObject<SVGSVGElement | null>) {
 
   const startAgain = async () => {
     const { check, fail } = begin();
-    const scene = harbour.current!;
+    const scene = harbor.current!;
     try {
       setTelling(START);
       scene.begin();
       void scene.ship('Marigold').sailAway();
       void scene.ship('Pirates').vanish();
-      await clearMyHarbour();
+      await clearMyHarbor();
       check();
       await askOnce();
     } catch (error) {
@@ -154,15 +154,15 @@ export function useStory(drawing: RefObject<SVGSVGElement | null>) {
     }
   };
 
-  /** A first visit starts with the question. A later one goes on where the harbour is now. */
+  /** A first visit starts with the question. A later one goes on where the harbor is now. */
   const start = useCallback(async () => {
     const { check, tell, fail } = begin();
     try {
-      const view = await openMyHarbour();
+      const view = await openMyHarbor();
       check();
       if (view.needs || view.missing) return;
       if (!isIn('Aurora')) return await askOnce();
-      const scene = harbour.current!;
+      const scene = harbor.current!;
       scene.ship('Aurora').startAtPier();
       if (isIn('Marigold')) scene.ship('Marigold').startAtPier();
       else void scene.ship('Marigold').sailToWaitingPlace();
@@ -175,8 +175,8 @@ export function useStory(drawing: RefObject<SVGSVGElement | null>) {
   }, [askOnce, begin]);
 
   useEffect(() => {
-    const scene = new HarbourScene(drawing.current!);
-    harbour.current = scene;
+    const scene = new HarborScene(drawing.current!);
+    harbor.current = scene;
     const timer = setTimeout(() => void start(), 300);
     return () => {
       clearTimeout(timer);
@@ -188,7 +188,7 @@ export function useStory(drawing: RefObject<SVGSVGElement | null>) {
   const act = (step: Captain | 'again') => void (step === 'again' ? startAgain() : step === 'Pirates' ? letPiratesTry() : letShipIn(step));
 
   // The rest of the page can let the ships in and out too, and so can another tab
-  const { view } = useMyHarbour();
+  const { view } = useMyHarbor();
   const { next, problem } = telling;
   useEffect(() => {
     if (!view || view.missing || !next) return;

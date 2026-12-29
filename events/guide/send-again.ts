@@ -1,4 +1,4 @@
-import { publish } from '@/harbour/publish';
+import { publish } from '@/harbor/publish';
 import { originOf } from '@/lib/origin';
 import { handleServerRequest, publishSecret } from '@/mcp/server';
 

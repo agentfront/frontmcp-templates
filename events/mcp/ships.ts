@@ -1,4 +1,4 @@
-/** The ships of a small, made-up harbour. Read your own system here. */
+/** The ships of a small, made-up harbor. Read your own system here. */
 export interface Ship {
   name: string;
   from: string;

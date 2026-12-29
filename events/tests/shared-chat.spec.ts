@@ -46,7 +46,7 @@ it('the shared chat uses the tools and subscribes as the person who asks', async
   await person.open();
   await stranger.open();
   const { accessToken } = await person.signIn();
-  const headers = { host: new URL(site.origin).host, cookie: `harbour=${person.cookies.get('harbour')}`, authorization: `Bearer ${accessToken}` };
+  const headers = { host: new URL(site.origin).host, cookie: `harbor=${person.cookies.get('harbor')}`, authorization: `Bearer ${accessToken}` };
   const body = JSON.stringify({ messages: [{ id: '1', role: 'user', parts: [{ type: 'text', text: 'Tell me when the Juniper comes in.' }] }] });
   const answer = await (await POST(new NextRequest(`${site.origin}/api/chat`, { method: 'POST', headers, body }))).text();
   expect(answer).toContain('I will tell you.');

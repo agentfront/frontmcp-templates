@@ -1,9 +1,9 @@
-import { PIER_DEPTH, WAITS_AT } from '@/art/harbour';
+import { PIER_DEPTH, WAITS_AT } from '@/art/harbor';
 import type { Course } from '@/art/course';
 import { project } from '@/art/iso';
 import { drawShip, type Ship } from '@/art/ship';
 
-import { prefersStillness, svg, Traveller, tween } from './motion';
+import { prefersStillness, svg, Traveler, tween } from './motion';
 
 /** On the water, distances for each second. */
 const PACE = { speed: 128, push: 74 };
@@ -14,7 +14,7 @@ const FADE = 80;
 export class Vessel {
   private readonly element = svg('g', 'ship');
   private readonly tag: SVGGElement;
-  private traveller = new Traveller(0, PACE);
+  private traveler = new Traveler(0, PACE);
   private seen = 1;
   private drawnAt = NaN;
   private wakeAt = 0;
@@ -32,31 +32,31 @@ export class Vessel {
     this.layer('tags').append(this.tag);
   }
 
-  sailIn = () => this.traveller.goTo(this.course.length);
-  sailToWaitingPlace = (isInAHurry = false) => this.traveller.goTo(WAITS_AT, isInAHurry);
-  sailAway = () => this.traveller.goTo(0, true);
+  sailIn = () => this.traveler.goTo(this.course.length);
+  sailToWaitingPlace = (isInAHurry = false) => this.traveler.goTo(WAITS_AT, isInAHurry);
+  sailAway = () => this.traveler.goTo(0, true);
 
   /** Is gone, and can come again. */
   async vanish() {
-    if (this.traveller.distance === 0) return;
+    if (this.traveler.distance === 0) return;
     await tween(320, (share) => {
       this.seen = 1 - share;
       this.draw();
     });
-    this.traveller = new Traveller(0, PACE);
+    this.traveler = new Traveler(0, PACE);
     this.seen = 1;
     this.draw();
   }
 
   /** Puts the ship at its pier, as if it had been there before. */
   startAtPier() {
-    this.traveller.distance = this.course.length;
-    void this.traveller.goTo(this.course.length);
+    this.traveler.distance = this.course.length;
+    void this.traveler.goTo(this.course.length);
   }
 
   move(milliseconds: number, now: number) {
-    this.traveller.step(milliseconds);
-    if (this.traveller.distance !== this.drawnAt) this.draw();
+    this.traveler.step(milliseconds);
+    if (this.traveler.distance !== this.drawnAt) this.draw();
     const bob = prefersStillness() ? 0 : Math.sin(now / 700 + this.course.length) * 1.3;
     this.element.setAttribute('transform', `translate(0 ${bob.toFixed(2)})`);
   }
@@ -69,7 +69,7 @@ export class Vessel {
   private layer = (name: string) => this.scene.querySelector<SVGGElement>(`.${name}`)!;
 
   private draw() {
-    const { distance } = this.traveller;
+    const { distance } = this.traveler;
     const pose = this.course.at(distance);
     this.element.innerHTML = drawShip(this.ship, pose);
     this.element.style.opacity = String(Math.min(1, distance / FADE) * this.seen);
@@ -86,7 +86,7 @@ export class Vessel {
   /** Two small waves that spread behind the ship. */
   private leaveWake() {
     const isFirst = Number.isNaN(this.drawnAt);
-    this.wakeAt = this.traveller.distance;
+    this.wakeAt = this.traveler.distance;
     if (isFirst || prefersStillness()) return;
     const { x, y } = this.course.at(this.wakeAt - this.ship.length * 0.42);
     const wake = svg('ellipse', 'wake');

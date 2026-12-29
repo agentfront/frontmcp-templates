@@ -3,8 +3,8 @@ import { createAgentUIStreamResponse } from 'ai';
 import { checkBotId } from 'botid/server';
 import type { NextRequest } from 'next/server';
 
-import { harbourOf } from '@/harbour/cookies';
-import { inboxOf } from '@/harbour/page-app';
+import { harborOf } from '@/harbor/cookies';
+import { inboxOf } from '@/harbor/page-app';
 import { askServer, followRequest } from '@/lib/ai-app';
 import { createAssistant, type FollowShip } from '@/lib/assistant';
 import { describeChatError } from '@/lib/chat-error';
@@ -28,9 +28,9 @@ export async function POST(request: NextRequest) {
   if (!isSharedChatOn()) return refuse(403, 'The shared chat is off. Use your own key.');
   if (HAS_BOT_CHECK && (await checkBotId()).isBot) return refuse(403, 'This looks like an automated request. Use your own key.');
 
-  const harbour = await harbourOf(request);
+  const harbor = await harborOf(request);
   const accessToken = request.headers.get('authorization')?.replace(/^Bearer /, '');
-  if (!harbour || !accessToken) return refuse(400, 'This browser has no harbour yet. Reload the page.');
+  if (!harbor || !accessToken) return refuse(400, 'This browser has no harbor yet. Reload the page.');
 
   const messages = await readChatMessages(request);
   if (!messages) return refuse(400, `Send a question of up to ${MAX_MESSAGE_LENGTH.toLocaleString('en-US')} characters.`);
@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
   const origin = originOf(request);
   const server = `${origin}/mcp`;
   const follow: FollowShip = async (ship) => {
-    const { answer } = await askServer(server, accessToken, 'events/subscribe', followRequest(ship, { accessToken, inbox: inboxOf(origin, harbour) }), inProcess);
+    const { answer } = await askServer(server, accessToken, 'events/subscribe', followRequest(ship, { accessToken, inbox: inboxOf(origin, harbor) }), inProcess);
     if (answer.error) throw new Error(answer.error.message);
     return { until: String(answer.result?.refreshBefore) };
   };

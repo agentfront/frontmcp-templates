@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 
-import { letters, test } from '../helpers/harbour-page';
+import { letters, test } from '../helpers/harbor-page';
 
 test('a deployment without a store says what to do, and promises nothing', async ({ page, request }) => {
   await page.goto('/');

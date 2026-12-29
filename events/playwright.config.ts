@@ -6,8 +6,8 @@ const [url, lockedUrl, bareUrl, oneUrl, otherUrl, upstashUrl] = [0, 1, 2, 3, 4, 
 const desktop = { ...devices['Desktop Chrome'], channel: process.env.TEST_BROWSER ?? 'chromium' };
 const phone = { ...desktop, viewport: { width: 390, height: 844 }, hasTouch: true };
 
-/** A made-up password for the second server, which has one harbour behind it. */
-const HARBOUR_PASSWORD = 'made-up-for-tests-only';
+/** A made-up password for the second server, which has one harbor behind it. */
+const HARBOR_PASSWORD = 'made-up-for-tests-only';
 
 const serve = (address: string, env: Record<string, string>) => ({
   command: `npm run start -- -p ${new URL(address).port}`,
@@ -36,5 +36,5 @@ export default defineConfig({
     { name: 'no store', testMatch: 'no-store.spec.ts', use: { ...desktop, baseURL: bareUrl } },
     ...(TEST_REDIS_URL ? [{ name: 'two servers', testMatch: 'two-servers.spec.ts', use: { ...desktop, baseURL: oneUrl }, metadata: { otherUrl } }] : []),
   ],
-  webServer: [serve(url, { MEMORY_STORE: 'on' }), serve(lockedUrl, { MEMORY_STORE: 'on', HARBOUR_PASSWORD }), serve(bareUrl, {}), ...(TEST_REDIS_URL ? redisServers : [])],
+  webServer: [serve(url, { MEMORY_STORE: 'on' }), serve(lockedUrl, { MEMORY_STORE: 'on', HARBOR_PASSWORD }), serve(bareUrl, {}), ...(TEST_REDIS_URL ? redisServers : [])],
 });

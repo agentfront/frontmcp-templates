@@ -2,8 +2,8 @@
 
 import { useMemo, useRef, type CSSProperties, type ReactNode } from 'react';
 
-import { harbour, OUTSIDE, SCENE, TALK } from '@/art/harbour';
-import { useMyHarbour } from '@/lib/my-harbour';
+import { harbor, OUTSIDE, SCENE, TALK } from '@/art/harbor';
+import { useMyHarbor } from '@/lib/my-harbor';
 import { useFollowing } from '@/lib/page-app';
 import { tellArrival, timeToArrive } from '@/lib/say';
 import { DEPLOY } from '@/lib/site';
@@ -11,7 +11,7 @@ import { DEPLOY } from '@/lib/site';
 import { Badge } from '../badge';
 import { Dots } from '../dots';
 import { MissingHint } from '../missing-notice';
-import type { Captain } from './harbour-scene';
+import type { Captain } from './harbor-scene';
 import { useStory, type Asked, type Telling } from './use-story';
 
 const at = ({ x, y }: { x: number; y: number }) => ({ '--x': x, '--y': y }) as CSSProperties;
@@ -24,13 +24,13 @@ const NEXT: Record<Captain | 'again', { title: string; text: string; button: str
 };
 
 /** The start of the page: you ask once, and the server speaks first when the ship comes in. */
-export function HarbourStory() {
+export function HarborStory() {
   const scene = useRef<SVGSVGElement>(null);
   const { telling, act } = useStory(scene);
   const { next, chat, letter, isFollowing } = telling;
-  const { view } = useMyHarbour();
+  const { view } = useMyHarbor();
   const hasAskedAboutBoth = useFollowing().has('Marigold');
-  const drawing = useMemo(() => ({ __html: harbour() }), []);
+  const drawing = useMemo(() => ({ __html: harbor() }), []);
 
   return (
     <section className="story border-b border-line">
@@ -52,7 +52,7 @@ export function HarbourStory() {
             data-phone={letter ? 'lit' : 'dark'}
             viewBox={`0 0 ${SCENE.width} ${SCENE.height}`}
             role="img"
-            aria-label="A small harbour drawn from above. On one shore stands a lighthouse on an MCP server. On the other shore, across the water, a person sleeps in a hammock beside a closed AI chat. When a ship comes in, a gull brings a sealed letter to the phone."
+            aria-label="A small harbor drawn from above. On one shore stands a lighthouse on an MCP server. On the other shore, across the water, a person sleeps in a hammock beside a closed AI chat. When a ship comes in, a gull brings a sealed letter to the phone."
             dangerouslySetInnerHTML={drawing}
           />
         </div>
@@ -82,10 +82,10 @@ export function HarbourStory() {
           {[describe(telling), next && NEXT[next].title].filter(Boolean).join(' ')}
         </p>
         <div className="max-w-[30rem] wide:max-w-[20rem] wide:min-[1340px]:max-w-[22rem]">
-          <p className="mb-2 font-semibold" id="harbour-log">
+          <p className="mb-2 font-semibold" id="harbor-log">
             Who gets a letter?
           </p>
-          <dl aria-labelledby="harbour-log" className="card overflow-hidden">
+          <dl aria-labelledby="harbor-log" className="card overflow-hidden">
             <Row name="The Aurora" about="You asked about her">
               <ShipState ship="Aurora" telling={telling} />
             </Row>
@@ -97,7 +97,7 @@ export function HarbourStory() {
             </Row>
           </dl>
           <p className="mt-1.5 flex min-h-11 flex-wrap items-center gap-x-3 text-[15px] leading-snug text-muted">
-            A harbour of your own.
+            A harbor of your own.
             {isFollowing && next !== 'again' && (
               <button type="button" className="link min-h-11 font-semibold" onClick={() => act('again')}>
                 Start again
@@ -132,7 +132,7 @@ function Row({ name, about, children }: { name: string; about: string; children:
 
 /** What became of a ship, by the server's own words. */
 function ShipState({ ship, telling: { sailing, next } }: { ship: Asked; telling: Telling }) {
-  const { view } = useMyHarbour();
+  const { view } = useMyHarbor();
   const arrival = view?.arrivals.find((candidate) => candidate.ship === ship);
   if (sailing === ship) return <Badge kind="waiting">Coming in</Badge>;
   if (!arrival) return <Badge kind="quiet">{next === ship ? 'Waits outside' : 'Outside'}</Badge>;

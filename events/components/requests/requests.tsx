@@ -3,9 +3,9 @@
 import { useState } from 'react';
 
 import type { Exchange } from '@/lib/ai-app';
-import type { Letter } from '@/lib/harbour-view';
+import type { Letter } from '@/lib/harbor-view';
 import { sendAgain, sendChanged, sendForgery, sendLate, type Sent } from '@/lib/letters';
-import { useMyHarbour } from '@/lib/my-harbour';
+import { useMyHarbor } from '@/lib/my-harbor';
 import { ask, follow, letIn, letterAbout, unfollow, useFollowing } from '@/lib/page-app';
 
 const SHIP = 'Kestrel';
@@ -42,7 +42,7 @@ const TRICKS: { name: string; run: () => Promise<Sent>; meaning: string }[] = [
 /** The whole life of a subscription, step by step, and what a wrong letter gets. */
 export function Requests({ isBusy, onRun }: RequestsProps) {
   const isFollowed = useFollowing().has(SHIP);
-  const isIn = useMyHarbour().view?.arrivals.some(({ ship }) => ship === SHIP) ?? false;
+  const isIn = useMyHarbor().view?.arrivals.some(({ ship }) => ship === SHIP) ?? false;
   const [spoiled, setSpoiled] = useState<string>();
 
   const steps = [

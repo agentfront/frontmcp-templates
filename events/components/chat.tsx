@@ -7,8 +7,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { letter as drawLetter } from '@/art/bird';
 import { describeForModel } from '@/lib/assistant';
 import { MAX_MESSAGE_LENGTH } from '@/lib/chat-messages';
-import type { Letter } from '@/lib/harbour-view';
-import { useMyHarbour } from '@/lib/my-harbour';
+import type { Letter } from '@/lib/harbor-view';
+import { useMyHarbor } from '@/lib/my-harbor';
 import { letIn, noteFollowing, signInPage } from '@/lib/page-app';
 import { tellArrival, timeToArrive } from '@/lib/say';
 import { SwitchableTransport } from '@/lib/switchable-transport';
@@ -42,7 +42,7 @@ export function Chat({ sharedChat, onCall }: { sharedChat: boolean; onCall: (cal
   const [isEnteringKey, setIsEnteringKey] = useState(!sharedChat);
   const { messages, sendMessage, regenerate, stop, status, error } = useChat<ChatMessage>({ transport });
   const log = useRef<HTMLDivElement>(null);
-  const { view } = useMyHarbour();
+  const { view } = useMyHarbor();
 
   const isBusy = status === 'submitted' || status === 'streaming';
   const latestCall = messages.flatMap(callsOf).at(-1);

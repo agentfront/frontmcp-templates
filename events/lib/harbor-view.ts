@@ -1,4 +1,4 @@
-import type { Missing } from '@/harbour/setup';
+import type { Missing } from '@/harbor/setup';
 
 export type Mode = 'private' | 'password';
 
@@ -21,7 +21,7 @@ export interface Letter {
   body: string;
 }
 
-/** What `/api/harbour` answers. `needs` says what this browser still has to do before it sees a harbour. */
-export type HarbourView =
-  | { mode: Mode; needs: 'harbour' | 'password' }
+/** What `/api/harbor` answers. `needs` says what this browser still has to do before it sees a harbor. */
+export type HarborView =
+  | { mode: Mode; needs: 'harbor' | 'password' }
   | { mode: Mode; needs?: undefined; missing?: Missing; arrivals: Arrival[]; letters: Letter[]; now: number };

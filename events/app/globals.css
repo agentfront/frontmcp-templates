@@ -191,7 +191,7 @@ select.control {
   }
 }
 
-/* On a wide screen the harbour fills the page behind the words. On a narrow one it stands between them. */
+/* On a wide screen the harbor fills the page behind the words. On a narrow one it stands between them. */
 .story {
   /* The part of the drawing a narrow screen shows, in the units of the drawing */
   --from-left: 440;
