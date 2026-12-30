@@ -35,11 +35,11 @@ it('a tool says which tool to call for an id that does not exist', async () => {
   expect(JSON.stringify(result.content)).toContain('Call list_fields');
 });
 
-it('a model reads seven tools, and finds the others by searching', async () => {
+it('a model reads five tools, and finds the others by searching', async () => {
   const names = (await listTools(code)).map(({ name }) => name);
-  expect(names).toHaveLength(7);
+  expect(names).toHaveLength(5);
   expect(names).toContain('start_watering');
-  expect(names.filter((name) => name.startsWith('codecall.'))).toHaveLength(6);
+  expect(names.filter((name) => name.startsWith('codecall.'))).toHaveLength(4);
 
   const found = await code.callTool({ name: 'codecall.search', arguments: { queries: ['fuel in the tractor'] } });
   expect(JSON.stringify(found.structuredContent)).toContain('get_fuel_level');
