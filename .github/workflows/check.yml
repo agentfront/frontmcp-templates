@@ -42,8 +42,8 @@ jobs:
           node-version: 24
           package-manager-cache: false
 
-      - name: Compare the Cloudflare versions with their originals
-        run: node scripts/cloudflare.mjs --check
+      - name: Compare the versions for other platforms with their originals
+        run: node scripts/platforms.mjs --check
 
       - name: Choose the FrontMCP to test with
         id: source
@@ -71,7 +71,8 @@ jobs:
           corepack enable
           yarn install --immutable
           PROJECTS=$(cat ../*/vercel/package.json | grep -oE '@frontmcp/[a-z-]+' | sort -u | cut -d/ -f2 | paste -sd, -)
-          npx nx run-many --targets=build --projects="$PROJECTS" --parallel=4
+          # The Node and command line versions are built with the command `frontmcp`, which is libs/cli and needs libs/skills
+          npx nx run-many --targets=build --projects="$PROJECTS,cli,skills" --parallel=4
           mkdir -p ../packed
           for manifest in libs/*/dist/package.json plugins/*/dist/package.json adapters/*/dist/package.json; do
             npm pack "./$(dirname "$manifest")" --pack-destination ../packed --silent

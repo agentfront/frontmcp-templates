@@ -1,0 +1,34 @@
+{
+  "name": "frontmcp-starter",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "frontmcp-starter": "dist/cli/frontmcp-starter-cli.bundle.js"
+  },
+  "files": [
+    "dist/cli"
+  ],
+  "scripts": {
+    "build": "frontmcp build --target cli --js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --project source",
+    "test:e2e": "vitest run --project built"
+  },
+  "dependencies": {
+    "@frontmcp/sdk": "2.0.0-rc.3",
+    "@modelcontextprotocol/client": "^2.6.0",
+    "reflect-metadata": "^0.2.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@ai-sdk/mcp": "^2.0.122",
+    "@types/node": "^24.19.5",
+    "frontmcp": "2.0.0-rc.3",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

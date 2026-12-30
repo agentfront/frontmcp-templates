@@ -27,10 +27,11 @@ Ask your AI app, or the chat on the page:
 | --- | --- | --- | --- |
 | [`vercel/`](./vercel) | Vercel, in a Next.js app | Nothing | [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?project-name=frontmcp-openapi&repository-name=frontmcp-openapi&repository-url=https%3A%2F%2Fgithub.com%2Fagentfront%2Ffrontmcp-templates%2Ftree%2Fmain%2Fopenapi%2Fvercel) |
 | [`cloudflare/`](./cloudflare) | Cloudflare Workers | The Workers Paid plan, $5 a month | [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/agentfront/frontmcp-templates/tree/main/openapi/cloudflare) |
+| [`node/`](./node) | Your own computer or server, or a container | Node.js 24, or Docker | |
 
 Each folder is a complete project with its own README, tests and license. You can copy one folder and forget the rest.
 
-Both have the same MCP server and the same page. The Cloudflare version leaves out the shared chat, which visitors use on your credit.
+All have the same MCP server. The Vercel and Cloudflare versions also have the page, and the Cloudflare version leaves out the shared chat, which visitors use on your credit. The Node version is the server alone.
 
 ## Run it on your computer
 
@@ -45,7 +46,7 @@ npm run dev
 
 Open http://localhost:3000. The page shows every tool, and the MCP server is at http://localhost:3000/mcp.
 
-For the Cloudflare version, write `openapi/cloudflare` instead of `openapi/vercel`.
+For another version, write its folder instead of `openapi/vercel`, for example `openapi/node`. Its own README says how to run it.
 
 ## Read on
 
@@ -55,6 +56,6 @@ The [README of the project](./vercel/README.md) has the details:
 - Choose the operations
 - Delete the sample API
 
-The MCP server is in `mcp/`, in both versions.
+The MCP server is in `mcp/`, in every version.
 
 [All starters](../README.md) · [FrontMCP](https://frontmcp.dev)
