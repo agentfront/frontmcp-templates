@@ -1,0 +1,131 @@
+name: Check the starters
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "Branch or commit of agentfront/frontmcp to build and test with. Empty: the published versions the starters name"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # The starters use repairs that rc.3 lacks. Empty once rc.4 is on npm
+  UNPUBLISHED: release/2.0.x
+
+jobs:
+  packages:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      source: ${{ steps.source.outputs.ref }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Compare the Cloudflare versions with their originals
+        run: node scripts/cloudflare.mjs --check
+
+      - name: Choose the FrontMCP to test with
+        id: source
+        env:
+          SOURCE: ${{ inputs.source }}
+        run: echo "ref=${SOURCE:-$UNPUBLISHED}" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout FrontMCP
+        if: ${{ steps.source.outputs.ref != '' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: agentfront/frontmcp
+          ref: ${{ steps.source.outputs.ref }}
+          path: frontmcp
+          persist-credentials: false
+
+      - name: Build and pack FrontMCP
+        if: ${{ steps.source.outputs.ref != '' }}
+        working-directory: frontmcp
+        env:
+          NX_DAEMON: "false"
+          npm_config_onnxruntime_node_install_cuda: skip
+        run: |
+          set -euo pipefail
+          corepack enable
+          yarn install --immutable
+          PROJECTS=$(cat ../*/vercel/package.json | grep -oE '@frontmcp/[a-z-]+' | sort -u | cut -d/ -f2 | paste -sd, -)
+          npx nx run-many --targets=build --projects="$PROJECTS" --parallel=4
+          mkdir -p ../packed
+          for manifest in libs/*/dist/package.json plugins/*/dist/package.json adapters/*/dist/package.json; do
+            npm pack "./$(dirname "$manifest")" --pack-destination ../packed --silent
+          done
+
+      - name: Keep the packages for the tests
+        if: ${{ steps.source.outputs.ref != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packed
+          path: packed/*.tgz
+          if-no-files-found: error
+          retention-days: 1
+
+  test:
+    needs: packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ["1/4", "2/4", "3/4", "4/4"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Get the packages
+        if: ${{ needs.packages.outputs.source != '' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packed
+          path: packed
+
+      - name: Test each starter from a clean copy
+        env:
+          SHARD: ${{ matrix.shard }}
+          SOURCE: ${{ needs.packages.outputs.source }}
+        run: node scripts/check-all.mjs --shard "$SHARD" --chrome ${SOURCE:+--frontmcp "$PWD/packed"}
+
+  # One name for the branch rules, however many parts there are
+  starters:
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every starter passed
+        env:
+          RESULT: ${{ needs.test.result }}
+        run: test "$RESULT" = success

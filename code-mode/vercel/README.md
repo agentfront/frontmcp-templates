@@ -11,7 +11,7 @@ There is nothing to fill in. When the deployment is ready, open the page, ask th
 ## What is in it
 
 - **41 tools** of a made-up farm: fields, soil, weather, water, machines, harvest, market and team. 40 of them read. One, `start_watering`, would do something.
-- **Code Mode**, by the [CodeCall plugin](https://frontmcp.dev/reference/plugins/codecall). The model gets `codecall.search`, `codecall.describe`, `codecall.execute` and three more tools instead of the 40.
+- **Code Mode**, by the [CodeCall plugin](https://frontmcp.dev/reference/plugins/codecall). The model gets `codecall.search`, `codecall.describe`, `codecall.execute` and one more tool instead of the 40.
 - **A page that shows the difference.** It answers a question one call at a time, then with one script, and counts both.
 - **A workbench** where you change a script, run it, and try to break out of the sandbox.
 - **A chat** whose assistant writes its own scripts, on the visitor's own key or on yours.
@@ -29,7 +29,7 @@ For questions that need many calls, yes. These are the numbers of the three ques
 
 - **Many calls become three.** Searching and describing are two of them, and the script is the third. It makes the other calls on the server.
 - **Long answers stay on the server.** A soil probe sends 96 readings a day. The script averages them, and the model never sees them.
-- **More tools cost nothing up front.** The list a model reads first stays at seven tools, whatever you add behind it.
+- **More tools cost nothing up front.** The list a model reads first stays at five tools, whatever you add behind it.
 - **For one small lookup, the usual way is better.** It takes one call instead of three. Skip Code Mode when your server has a handful of tools with short answers.
 
 How it is counted:

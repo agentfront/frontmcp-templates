@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 
-import { collectErrors, compare, knows, map, openStill, pick, seat, story, test, tricks, workbench } from '../helpers/theater-page';
+import { collectErrors, compare, hold, knows, map, openStill, pick, seat, story, test, tricks, workbench } from '../helpers/theater-page';
 
 test('tells the story: words first, then a page', async ({ page }) => {
   await page.goto('/');
@@ -25,7 +25,7 @@ test('says so when the server does not answer', async ({ page }) => {
   await openStill(page);
   await page.route('**/mcp', (route) => route.abort());
   await pick(story(page), 'D6');
-  await map(story(page)).getByRole('button', { name: 'Hold' }).click();
+  await hold(story(page));
   await expect(map(story(page)).getByRole('status')).toHaveText(/did not answer|Failed|failed/, { timeout: 15_000 });
   await story(page).getByRole('button', { name: 'Saturday' }).click();
   await expect(story(page).getByRole('alert')).toBeVisible({ timeout: 15_000 });
@@ -101,7 +101,7 @@ test('teaches the next steps with the code that runs', async ({ page, context, i
 test('gives every visitor a hall of their own, and AI apps the main one', async ({ page, browser }) => {
   await openStill(page);
   await pick(story(page), 'D6');
-  await map(story(page)).getByRole('button', { name: 'Hold' }).click();
+  await hold(story(page));
   await expect(knows(page)).toContainText('heldyes');
   const other = await browser.newPage();
   await openStill(other);

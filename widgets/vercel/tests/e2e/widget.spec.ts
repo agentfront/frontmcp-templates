@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 
-import { collectErrors, knows, map, openStill, pick, seat, story, test } from '../helpers/theater-page';
+import { collectErrors, hold, knows, map, openStill, pick, seat, story, test } from '../helpers/theater-page';
 
 test('a person picks seats, holds them and gives them back, and the model knows', async ({ page }) => {
   const errors = collectErrors(page);
@@ -11,7 +11,7 @@ test('a person picks seats, holds them and gives them back, and the model knows'
   await expect(knows(page)).toContainText('€68');
   await expect(knows(page)).toContainText('heldno');
 
-  await map(story(page)).getByRole('button', { name: 'Hold' }).click();
+  await hold(story(page));
   await expect(map(story(page)).getByText(/^[45]:\d\d left$/)).toBeVisible();
   const code = await map(story(page)).locator('code').innerText();
   expect(code).toMatch(/^\w{4}-\w{4}$/);
@@ -99,7 +99,7 @@ test('asks no address but the one of this site', async ({ page, baseURL }) => {
   page.on('request', (request) => /^https?:/.test(request.url()) && !request.url().startsWith(baseURL!) && others.push(request.url()));
   await openStill(page);
   await pick(story(page), 'D6');
-  await map(story(page)).getByRole('button', { name: 'Hold' }).click();
+  await hold(story(page));
   await expect(knows(page)).toContainText('heldyes');
   expect(others).toEqual([]);
 });
