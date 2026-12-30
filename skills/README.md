@@ -77,7 +77,14 @@ npm run measure -- --save             # puts your chats on the page instead of o
 
 It runs the code of the chat on this page, and prints every step and how many different ways the model took. Without the skills, the model gets neither `open_recipe` nor the server's instructions. The chats cost money on your key: at most 40 for each command.
 
-The page shows `bakery/measured.json`. **It holds a small sample for now**: 7 chats with Claude Haiku 5.5, in Claude Code. Without the recipe, 2 of 2 batches of croissants were dark and had lost butter, for about 0.6 cents a chat. With it, 2 of 2 were golden, for about 1.1 cents.
+The page shows `bakery/measured.json`. It holds 33 chats in Claude Code, from December 30, 2026. In 30 of them we asked for a batch of croissants:
+
+| Model | Without the recipe | With the recipe |
+| --- | --- | --- |
+| Claude Haiku 5.5 | 10 of 10 dark, all lost butter, 8 different ways, 0.4 cents a chat | 10 of 10 golden, 2 different ways, 0.9 cents a chat |
+| Claude Sonnet 5.6 | 5 of 5 dark, 4 lost butter, 5 different ways, 8.6 cents a chat | 5 of 5 golden, all the same way, 13.3 cents a chat |
+
+A chat with the recipe costs more, because the model reads more and folds one step at a time.
 
 ## Run it
 
