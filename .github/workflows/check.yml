@@ -20,8 +20,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  # Until 2.0.0-rc.4 is on npm: the starters use repairs that rc.3 lacks. Then make this empty
-  UNPUBLISHED: release/2.0.x
+  # The starters use repairs that rc.3 lacks. Back to release/2.0.x once agentfront/frontmcp#2391 is merged, empty once rc.4 is on npm
+  UNPUBLISHED: fix/2.0.x-mcp-apps-first
 
 jobs:
   packages:
