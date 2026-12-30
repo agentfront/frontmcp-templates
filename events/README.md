@@ -114,6 +114,7 @@ To test two servers on one store too, set `TEST_REDIS_URL` to an empty Redis for
 | --- | --- | --- |
 | `JWT_SECRET` | In production | Signs the tokens. The other secrets are made from it. At least 32 characters |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` and `REDIS_URL` | In production | The Upstash Redis store. Vercel sets all of them when you add one. `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` and `KV_URL` work too |
+| `SITE_URL` | Outside Vercel | The address of this site. On Vercel it comes from the project. Without it, ChatGPT can't sign in |
 | `HARBOR_PASSWORD` | No | One harbor, behind this password. At least 12 characters |
 | `PUBLISH_SECRET` | No | Your own backend signs its events with it. At least 32 characters |
 | `MEMORY_STORE` | No | `on` keeps everything in memory in production. Only for a single process |

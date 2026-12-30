@@ -9,6 +9,7 @@ import { App, FrontMcpInstance, type WebFetchHandler } from '@frontmcp/sdk';
 import { mainSecret, secretFor } from '@/harbor/secrets';
 import { HOW_TO_FIX, isOneProcess, redisAddress, whatIsMissing } from '@/harbor/setup';
 import { originOf } from '@/lib/origin';
+import { siteAddress } from '@/lib/site-address';
 
 import { PAGE_APP, RETURN_ADDRESSES } from './ai-apps';
 import { editedAt } from './edited-at';
@@ -41,6 +42,7 @@ function build(visitor: AsyncLocalStorage<Visitor>): Promise<WebFetchHandler> {
   process.env.MCP_EVENTS_SECRET ??= secretFor('events').toString('hex');
   const address = redisAddress();
   const redis = address ? { url: address } : undefined;
+  const site = siteAddress();
 
   return FrontMcpInstance.createFetchHandler({
     info: { name: 'frontmcp-events', version: '1.0.0' },
@@ -48,6 +50,8 @@ function build(visitor: AsyncLocalStorage<Visitor>): Promise<WebFetchHandler> {
     plugins: isOneProcess() ? [ownInboxOnly(() => visitor.getStore()?.request)] : [],
     auth: {
       mode: 'local',
+      // ChatGPT signs its sign-in for one server. Without this address, nothing says that it means this one
+      ...(site && { local: { issuer: `${site}/mcp` } }),
       login: { render: signInPage, fields: { password: { type: 'password' } } },
       authenticate: ({ fields }, { clientId }) => whoSignsIn(visitor.getStore(), clientId, fields.password),
       tokenStorage: redis ? { redis } : 'memory',
