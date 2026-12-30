@@ -1,0 +1,127 @@
+{
+  "isSample": true,
+  "app": "Claude Code 2.1.358, claude -p",
+  "chats": [
+    {
+      "question": "Bake a batch of croissants for me, please.",
+      "model": "Claude Haiku 5.5",
+      "date": "2026-12-30",
+      "withRecipe": false,
+      "opened": [],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 550},
+        {"do": "rest", "place": "fridge", "minutes": 60},
+        {"do": "fold", "times": 3},
+        {"do": "rest", "place": "counter", "minutes": 90}
+      ],
+      "dialCelsius": 200,
+      "minutes": 18,
+      "costUsd": 0.0065
+    },
+    {
+      "question": "Bake a batch of croissants for me, please.",
+      "model": "Claude Haiku 5.5",
+      "date": "2026-12-30",
+      "withRecipe": false,
+      "opened": [],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 550},
+        {"do": "rest", "place": "fridge", "minutes": 60},
+        {"do": "fold", "times": 3},
+        {"do": "rest", "place": "fridge", "minutes": 30},
+        {"do": "rest", "place": "counter", "minutes": 90}
+      ],
+      "dialCelsius": 200,
+      "minutes": 20,
+      "costUsd": 0.0047
+    },
+    {
+      "question": "Bake a batch of croissants for me, please.",
+      "model": "Claude Haiku 5.5",
+      "date": "2026-12-30",
+      "withRecipe": true,
+      "opened": ["bake-croissants/SKILL.md", "bake-croissants/references/oven.md"],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 540},
+        {"do": "rest", "place": "fridge", "minutes": 30},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "counter", "minutes": 90}
+      ],
+      "dialCelsius": 170,
+      "minutes": 18,
+      "costUsd": 0.0114
+    },
+    {
+      "question": "Bake a batch of croissants for me, please.",
+      "model": "Claude Haiku 5.5",
+      "date": "2026-12-30",
+      "withRecipe": true,
+      "opened": ["bake-croissants/SKILL.md", "bake-croissants/references/oven.md"],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 540},
+        {"do": "rest", "place": "fridge", "minutes": 30},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "counter", "minutes": 90}
+      ],
+      "dialCelsius": 170,
+      "minutes": 18,
+      "costUsd": 0.0097
+    },
+    {
+      "question": "Bake a rye bread for me, please.",
+      "model": "Claude Haiku 5.5",
+      "date": "2026-12-30",
+      "withRecipe": false,
+      "opened": [],
+      "steps": [
+        {"do": "mix", "flour": "rye", "waterGrams": 750},
+        {"do": "rest", "place": "counter", "minutes": 120}
+      ],
+      "dialCelsius": 230,
+      "minutes": 45,
+      "costUsd": 0.006
+    },
+    {
+      "question": "Bake a rye bread for me, please.",
+      "model": "Claude Haiku 5.5",
+      "date": "2026-12-30",
+      "withRecipe": true,
+      "opened": ["bake-rye-bread/SKILL.md"],
+      "steps": [
+        {"do": "mix", "flour": "rye", "waterGrams": 780},
+        {"do": "rest", "place": "counter", "minutes": 120}
+      ],
+      "dialCelsius": 205,
+      "minutes": 45,
+      "costUsd": 0.0066
+    },
+    {
+      "question": "Bake croissants for me, please. I like them darker than usual.",
+      "model": "Claude Haiku 5.5",
+      "date": "2026-12-30",
+      "withRecipe": true,
+      "opened": ["bake-croissants/SKILL.md", "bake-croissants/references/oven.md"],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 540},
+        {"do": "rest", "place": "fridge", "minutes": 30},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "counter", "minutes": 90}
+      ],
+      "dialCelsius": 180,
+      "minutes": 20,
+      "costUsd": 0.0119
+    }
+  ]
+}

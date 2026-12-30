@@ -2,6 +2,7 @@ import 'reflect-metadata';
 
 import { App, FrontMcpInstance, type WebFetchHandler } from '@frontmcp/sdk';
 
+import { editedAt } from './edited-at';
 import { recipes } from './recipes';
 import { BakeTool } from './tools/bake';
 import { FoldDoughTool } from './tools/fold-dough';
@@ -30,3 +31,24 @@ export const build = (): Promise<WebFetchHandler> =>
     transport: { protocol: 'stateless-api' },
     storage: { memory: 'acknowledged' },
   });
+
+// Next.js may load this file once for each route, and all of them need the same server
+const shared = globalThis as { bakeryServer?: { handler: Promise<WebFetchHandler>; version: number } };
+
+function open(): Promise<WebFetchHandler> {
+  const version = editedAt();
+  if (shared.bakeryServer?.version !== version) {
+    const handler = build().catch((error: unknown) => {
+      shared.bakeryServer = undefined;
+      throw error;
+    });
+    shared.bakeryServer = { handler, version };
+  }
+  return shared.bakeryServer!.handler;
+}
+
+/** Answers an MCP request. The server is built on the first one, and kept while this instance runs. */
+export async function handleMcpRequest(request: Request): Promise<Response> {
+  const handler = await open();
+  return handler(request);
+}

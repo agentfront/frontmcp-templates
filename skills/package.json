@@ -13,7 +13,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "measure": "node --env-file-if-exists=.env.local measure/run.mjs"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.129",
@@ -22,7 +23,6 @@
     "@ai-sdk/openai": "^4.0.145",
     "@ai-sdk/react": "^4.0.217",
     "@frontmcp/sdk": "2.0.0-rc.3",
-    "@frontmcp/ui": "2.0.0-rc.3",
     "@modelcontextprotocol/client": "^2.3.1",
     "@modelcontextprotocol/core": "^2.3.1",
     "@modelcontextprotocol/ext-apps": "^2.2.0",
@@ -30,7 +30,6 @@
     "@upstash/redis": "^1.41.1",
     "ai": "^7.1.21",
     "botid": "^1.5.17",
-    "esbuild": "^0.28.0",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
