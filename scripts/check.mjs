@@ -10,8 +10,8 @@ import { join, resolve } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 
-const ROOT = join(import.meta.dirname, '..');
-const HOSTS = ['vercel', 'cloudflare'];
+import { HOSTS, ROOT } from './projects.mjs';
+
 const { FORCE_COLOR: _color, ...inherited } = process.env;
 const port = process.env.PORT ?? String(await findFreePort());
 
@@ -42,7 +42,7 @@ const steps = [
   // A deployment goes here: deploy the copy, then run the browser tests once more with its address as BASE_URL
 ];
 
-const failed = steps.find((step) => !runStep(step) || (step[0] === 'build' && !hasRuntimePackages()))?.[0] ?? (await findMissingWidget());
+const failed = steps.find((step) => !runStep(step) || !isGoodAfter(step[0]))?.[0] ?? (await findMissingWidget());
 if (failed) stop(`FAILED: ${template} on ${host}, at "${failed}". The copy is still in ${copy}`);
 rmSync(copy, { recursive: true, force: true });
 console.log(`\nPASSED: ${template} on ${host}`);
@@ -74,6 +74,20 @@ function runStep([name, command, args]) {
   const { status } = spawnSync(command, args, { cwd: copy, env: environment, stdio: 'inherit' });
   console.log(`== ${name} ${status === 0 ? 'passed' : 'FAILED'} after ${Math.round((Date.now() - startedAt) / 1000)} s`);
   return status === 0;
+}
+
+function isGoodAfter(step) {
+  if (step === 'FrontMCP packages') return hasOnlyGivenPackages();
+  return step !== 'build' || hasRuntimePackages();
+}
+
+/** With a folder of packages, one that comes from npm instead would test the wrong code. */
+function hasOnlyGivenPackages() {
+  if (!existsSync(frontmcp)) return true;
+  const { packages } = JSON.parse(readFileSync(join(copy, 'node_modules/.package-lock.json'), 'utf8'));
+  const foreign = Object.entries(packages).filter(([path, { resolved }]) => /node_modules\/@frontmcp\/[^/]+$/.test(path) && !resolved?.startsWith('file:'));
+  if (foreign.length) console.error(`These came from npm, not from ${frontmcp}: ${foreign.map(([path]) => path).join(', ')}`);
+  return foreign.length === 0;
 }
 
 /** FrontMCP loads some packages at run time, where Next.js can't see it. On this computer they are always there, in a deployment they may not be. */

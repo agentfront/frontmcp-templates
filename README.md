@@ -44,12 +44,24 @@ Open http://localhost:3000, and add http://localhost:3000/mcp to an AI app on yo
 ## Work on this repository
 
 - **The Vercel version is the original.** `scripts/cloudflare.mjs` writes the Cloudflare version from it, so don’t change a `cloudflare/` folder by hand. What is different there is in `scripts/cloudflare/`.
-- **Test one starter** from a clean copy, as somebody who just downloaded it:
+- **Test one starter, or all of them,** from a clean copy, as somebody who just downloaded it:
 
 ```bash
 node scripts/cloudflare.mjs --check
 node scripts/check.mjs <starter> <vercel|cloudflare>
+node scripts/check-all.mjs
 ```
+
+Each project is installed, type checked, tested, built, and opened in a real browser. With `--frontmcp <version>`, or a folder with packed packages, it is tested with another FrontMCP than the one it names.
+
+### How the starters stay up to date
+
+| When | What happens |
+| --- | --- |
+| A pull request here is ready for review | Every starter is tested. Drafts are not, to save time |
+| Before a release of FrontMCP | Run the workflow “Check the starters” with the branch of the release. It builds that branch and tests every starter with it, before anything is published |
+| After a release | “Update the starters” finds the new version within a day, moves every starter to it, opens a pull request and tests it with the published packages |
+| Every Monday | The same for all other packages, so their repairs get in too |
 
 ## License
 

@@ -1,0 +1,73 @@
+name: Update the starters
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version or npm tag of FrontMCP"
+        type: string
+        default: latest
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: update
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      WANTED: ${{ inputs.version || 'latest' }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      # A new FrontMCP on the same day, everything else on Mondays. The starters need version 2
+      - name: Look for something new
+        id: news
+        run: |
+          set -euo pipefail
+          VERSION=$(npm view "@frontmcp/sdk@$WANTED" version)
+          CURRENT=$(jq -r '.dependencies["@frontmcp/sdk"]' starter/vercel/package.json)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if [ "${VERSION%%.*}" -lt 2 ]; then echo "$WANTED is $VERSION, older than version 2: nothing to do"; exit 0; fi
+          if [ "$VERSION" != "$CURRENT" ] || [ "$(date +%u)" = 1 ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then echo "update=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Update every starter
+        if: ${{ steps.news.outputs.update == 'true' }}
+        env:
+          VERSION: ${{ steps.news.outputs.version }}
+        run: node scripts/update.mjs "$VERSION"
+
+      # GitHub starts no checks for a pull request that a workflow opens, so this starts them
+      - name: Open the pull request and start its checks
+        if: ${{ steps.news.outputs.update == 'true' }}
+        env:
+          VERSION: ${{ steps.news.outputs.version }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet; then echo "Everything is up to date"; exit 0; fi
+          BRANCH="update/frontmcp-$VERSION"
+          TITLE="Move the starters to FrontMCP $VERSION and the newest packages"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git commit -qam "$TITLE"
+          git push --force origin "$BRANCH"
+          if [ -z "$(gh pr list --head "$BRANCH" --json number --jq '.[].number')" ]; then
+            gh pr create --draft --head "$BRANCH" --title "$TITLE" --body "Written by \`scripts/update.mjs\`. Merge it when \"Check the starters\" is green for this branch."
+          fi
+          gh workflow run check.yml --ref "$BRANCH"
