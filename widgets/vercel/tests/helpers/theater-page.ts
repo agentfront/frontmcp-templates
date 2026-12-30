@@ -25,6 +25,18 @@ export async function pick(place: Locator, id: string) {
   }).toPass({ timeout: 10_000 });
 }
 
+/** Presses Hold, and presses again when Chrome dropped the click, because the frame had just moved. */
+export async function hold(place: Locator) {
+  const button = map(place).getByRole('button', { name: 'Hold' });
+  const status = map(place).getByRole('status');
+  await button.click();
+  await expect(async () => {
+    const isDropped = (await button.count()) === 1 && (await status.textContent())?.trim() === 'Seats with a number are free.';
+    if (isDropped) await button.click();
+    expect(isDropped).toBe(false);
+  }).toPass({ timeout: 10_000, intervals: [500] });
+}
+
 /** The page with every movement already at its end, and Friday's seat map in the chat. */
 export async function openStill(page: Page) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
