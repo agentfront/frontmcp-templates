@@ -114,7 +114,7 @@ Three things to know:
 
 ## What we tested
 
-The page of this template is an app for widgets. It uses the official package `@modelcontextprotocol/ext-apps`, which checks the messages of the widget. We tested the widget there, in Chrome. We have not tested it inside ChatGPT, Claude or another AI app yet. They may show it a little differently, and an app that does not take news from a widget leaves its model without what you picked.
+The page of this template is an app for widgets. It uses the official package `@modelcontextprotocol/ext-apps`, which checks the messages of the widget. We tested the widget there, in Chrome, and in ChatGPT on the web on December 30, 2026: the map opened, and the model knew the picked seats. That server had no store, so we did not hold seats in ChatGPT. We have not tested it in Claude or another AI app yet. They may show it a little differently, and an app that does not take news from a widget leaves its model without what you picked.
 
 ## Before real use
 
