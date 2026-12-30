@@ -5,7 +5,7 @@ An MCP server built with FrontMCP 2, inside a Next.js app. The tool `take_pictur
 ## Rules
 
 - A tool never waits for the work. It starts it, reads how far it is, or passes on an answer.
-- Don't use FrontMCP's `taskSupport`, tasks or jobs here. They live in the server's process, and a function on Vercel stops when it is frozen.
+- Don't use FrontMCP's `taskSupport`, tasks or jobs here. They live in the server's process, so on Vercel they last no longer than one function may run.
 - `workflows/take-picture.ts` runs again from its start after every wait. In a function with `'use workflow'`, don't read the clock, the network or files, and don't use `node:` modules. Do that in a function with `'use step'`.
 - A step can run twice. The second time must give the same result, or do no harm. The seed of an exposure is why this one does.
 - What a step gets and returns is stored, and costs money. Keep it small.

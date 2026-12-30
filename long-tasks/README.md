@@ -36,7 +36,7 @@ for (let number = 1; number <= EXPOSURES; number++) {
 }
 ```
 
-**Why not inside the tool, or in a FrontMCP job?** A tool that works while the chat waits is cut off: Claude waits [240 seconds](https://claude.com/docs/connectors/building) for a tool, and a function on Vercel may run [300 seconds on Hobby and 800 on Pro](https://vercel.com/docs/functions/configuring-functions/duration), or 1,800 in a beta. FrontMCP's own tasks and jobs run in the process of the server. That is right for a server that stays up. On Vercel they stop when the function is frozen, and nothing starts them again after a crash. A workflow has [no limit for a run](https://vercel.com/docs/workflows/pricing#workflow-run-limits), and each step gets the time of a function.
+**Why not inside the tool, or in a FrontMCP job?** A tool that works while the chat waits is cut off: Claude waits [240 seconds](https://claude.com/docs/connectors/building) for a tool, and a function on Vercel may run [300 seconds on Hobby and 800 on Pro](https://vercel.com/docs/functions/configuring-functions/duration), or 1,800 in a beta. FrontMCP's own tasks and jobs run in the process of the server. That is right for a server that stays up. On Vercel they last no longer than one function may run, and nothing starts them again after a crash. A workflow has [no limit for a run](https://vercel.com/docs/workflows/pricing#workflow-run-limits), and each step gets the time of a function.
 
 **No source says that a model asks again by itself.** So the answer of `take_picture` tells the person to ask later. The page in the chat is what moves by itself.
 
