@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { getWorld } from 'workflow/runtime';
 
 import { cancelEverything, openApp, runOf, runUntil, skipWaits } from './helpers/people';
 
@@ -61,6 +62,15 @@ describe('a picture from start to end', () => {
     await skipWaits(await runOf(id)).catch(() => undefined);
     expect((await app.watch(id)).data?.exposures).toBe(2);
   });
+});
+
+it('asks the engine for the whole log, which is longer than a page of it', async () => {
+  const app = await openApp();
+  const id = await app.start();
+  const list = vi.spyOn((await getWorld()).events, 'list');
+  await app.watch(id);
+  expect(list).toHaveBeenCalledWith(expect.objectContaining({ pagination: { limit: 1000, sortOrder: 'asc' } }));
+  list.mockRestore();
 });
 
 describe('what the model and the page get', () => {

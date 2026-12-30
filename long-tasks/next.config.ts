@@ -23,11 +23,14 @@ const contentSecurityPolicy = [
 /** The server builds the widget when it starts, with packages that Next.js can't see. Without this list, a deployment is missing them. */
 const WIDGET_PACKAGES = ['esbuild', '@esbuild/*', '@frontmcp/ui', 'react', 'react-dom', 'scheduler'];
 
+/** Outside Vercel, the engine reads its own version when it starts. */
+const ENGINE_VERSION = 'node_modules/@workflow/world-local/package.json';
+
 const nextConfig: NextConfig = {
   // FrontMCP loads its optional packages at run time, so Next.js must not bundle it
   serverExternalPackages: ['@frontmcp/sdk'],
   outputFileTracingIncludes: {
-    '/*': [...WIDGET_PACKAGES.map((name) => `node_modules/${name}/**/*`), 'mcp/widgets/**/*'],
+    '/*': [...WIDGET_PACKAGES.map((name) => `node_modules/${name}/**/*`), 'mcp/widgets/**/*', ENGINE_VERSION],
   },
   headers: async () => [
     {

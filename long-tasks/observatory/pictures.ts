@@ -50,12 +50,15 @@ function inTurn<Result>(work: () => Promise<Result>): Promise<Result> {
   return result;
 }
 
+/** A picture has about 66 events. Without a number, the engine may send only the first 40. */
+const ALL_EVENTS = { limit: 1000, sortOrder: 'asc' } as const;
+
 /** How far a picture is, or undefined when there is none with this id. */
 export async function findPicture(pictureId: string): Promise<Picture | undefined> {
   const hook = await findHook(keyOf(pictureId));
   if (!hook) return undefined;
   const world = await getWorld();
-  const [about, events] = await Promise.all([hook.metadata as Promise<About>, world.events.list({ runId: hook.runId, resolveData: 'none' })]);
+  const [about, events] = await Promise.all([hook.metadata as Promise<About>, world.events.list({ runId: hook.runId, pagination: ALL_EVENTS, resolveData: 'none' })]);
   return { ...about, ...readLog(events.data, hook.hookId) };
 }
 
@@ -86,8 +89,9 @@ const TRIES = 40;
 async function readAnswer(runId: string): Promise<CloudAnswer | undefined> {
   const world = await getWorld();
   for (let tries = 0; tries < TRIES; tries++) {
-    const { attributes } = await world.runs.get(runId, { resolveData: 'none' });
+    const { attributes, status } = await world.runs.get(runId, { resolveData: 'none' });
     if (attributes?.answer) return attributes.answer as CloudAnswer;
+    if (status === 'cancelled') return undefined;
     await pause(150);
   }
   throw new Error('The work did not go on after the answer.');

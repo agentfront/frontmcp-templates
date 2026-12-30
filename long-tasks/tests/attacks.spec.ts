@@ -82,6 +82,16 @@ describe('a question', () => {
     expect(exposures).toBe(winner === 'wait' ? 12 : 7);
   });
 
+  it('hears of an answer and a cancel at the same moment, and says what is true', async () => {
+    const app = await openApp();
+    const id = await app.start();
+    await runUntil(app, id, ({ status }) => status === 'asking');
+    const [, cancelled] = await Promise.all([app.answer(id, 'wait'), app.cancel(id)]);
+    expect(cancelled.isError).toBe(false);
+    const { status, exposures } = (await app.watch(id)).data!;
+    expect([status, exposures]).toEqual(['cancelled', 7]);
+  });
+
   it('refuses an answer that is early, late or made up', async () => {
     const app = await openApp();
     const id = await app.start();
