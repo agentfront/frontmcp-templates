@@ -1,12 +1,12 @@
 /**
  * Tests one template from a clean copy, as someone who just downloaded it.
- * node scripts/check.mjs <template> <vercel|cloudflare> [--frontmcp <version, or a folder with .tgz files>] [--chrome]
+ * node scripts/check.mjs <template> <vercel|cloudflare|node|cli> [--frontmcp <version, or a folder with .tgz files>] [--chrome]
  */
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 
@@ -29,7 +29,8 @@ if (!existsSync(join(source, 'package.json'))) stop(`There is no ${host} version
 
 const copy = mkdtempSync(join(tmpdir(), `frontmcp-${template}-${host}-`));
 copyTracked(source, copy);
-if (chrome) useInstalledChrome();
+const hasPage = existsSync(join(copy, 'playwright.config.ts'));
+if (chrome && hasPage) useInstalledChrome();
 
 const steps = [
   ['install', 'npm', ['ci', '--no-audit', '--no-fund']],
@@ -37,21 +38,23 @@ const steps = [
   ['type check', 'npm', ['run', 'typecheck']],
   ['unit tests', 'npm', ['test', '--', '--maxWorkers=2']],
   ['build', 'npm', ['run', 'build']],
-  ...(chrome ? [] : [['browser install', 'npx', ['playwright', 'install', 'chromium']]]),
-  ['browser tests', 'npm', ['run', 'test:e2e', '--', '--workers=2', '--reporter=line']],
+  ...(chrome || !hasPage ? [] : [['browser install', 'npx', ['playwright', 'install', 'chromium']]]),
+  hasPage
+    ? ['browser tests', 'npm', ['run', 'test:e2e', '--', '--workers=2', '--reporter=line']]
+    : ['tests of what was built', 'npm', ['run', 'test:e2e']],
   // A deployment goes here: deploy the copy, then run the browser tests once more with its address as BASE_URL
 ];
 
-const failed = steps.find((step) => !runStep(step) || !isGoodAfter(step[0]))?.[0] ?? (await findMissingWidget());
+const failed = steps.find((step) => !runStep(step) || !isGoodAfter(step[0]))?.[0] ?? (await findMissingWidget()) ?? (await findImageProblem());
 if (failed) stop(`FAILED: ${template} on ${host}, at "${failed}". The copy is still in ${copy}`);
 rmSync(copy, { recursive: true, force: true });
-console.log(`\nPASSED: ${template} on ${host}`);
+console.log(`\nPASSED: ${template} on ${host}${isImageSkipped() ? ', WITHOUT its Docker image: no Docker answers here' : ''}`);
 
 function readCommand() {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: { frontmcp: { type: 'string' }, chrome: { type: 'boolean' } } });
   const [name, target] = positionals;
   if (positionals.length !== 2 || !HOSTS.includes(target)) {
-    stop('Usage: node scripts/check.mjs <template> <vercel|cloudflare> [--frontmcp <version or folder with .tgz files>] [--chrome]');
+    stop('Usage: node scripts/check.mjs <template> <vercel|cloudflare|node|cli> [--frontmcp <version or folder with .tgz files>] [--chrome]');
   }
   return { template: name, host: target, ...values };
 }
@@ -68,10 +71,10 @@ function copyTracked(from, to) {
   for (const file of files) cpSync(join(from, file), join(to, file));
 }
 
-function runStep([name, command, args]) {
+function runStep([name, command, args, env = {}]) {
   console.log(`\n== ${name}: ${command} ${args.join(' ')}`);
   const startedAt = Date.now();
-  const { status } = spawnSync(command, args, { cwd: copy, env: environment, stdio: 'inherit' });
+  const { status } = spawnSync(command, args, { cwd: copy, env: { ...environment, ...env }, stdio: 'inherit' });
   console.log(`== ${name} ${status === 0 ? 'passed' : 'FAILED'} after ${Math.round((Date.now() - startedAt) / 1000)} s`);
   return status === 0;
 }
@@ -81,12 +84,16 @@ function isGoodAfter(step) {
   return step !== 'build' || hasRuntimePackages();
 }
 
-/** With a folder of packages, one that comes from npm instead would test the wrong code. */
+/** With a folder of packages, one that comes from npm instead would test the wrong code. Only the command line tool may be missing in the folder. */
 function hasOnlyGivenPackages() {
   if (!existsSync(frontmcp)) return true;
   const { packages } = JSON.parse(readFileSync(join(copy, 'node_modules/.package-lock.json'), 'utf8'));
-  const foreign = Object.entries(packages).filter(([path, { resolved }]) => /node_modules\/@frontmcp\/[^/]+$/.test(path) && !resolved?.startsWith('file:'));
-  if (foreign.length) console.error(`These came from npm, not from ${frontmcp}: ${foreign.map(([path]) => path).join(', ')}`);
+  const fromNpm = Object.entries(packages)
+    .filter(([path, { resolved }]) => /node_modules\/(@frontmcp\/[^/]+|frontmcp)$/.test(path) && !resolved?.startsWith('file:'))
+    .map(([path]) => path);
+  const hasCommand = readPackedFiles(resolve(frontmcp)).has('frontmcp');
+  const foreign = fromNpm.filter((path) => hasCommand || !/\/(frontmcp|@frontmcp\/skills)$/.test(path));
+  if (fromNpm.length) console.log(`These came from npm, not from ${frontmcp}: ${fromNpm.join(', ')}`);
   return foreign.length === 0;
 }
 
@@ -146,6 +153,48 @@ async function askDeployed(method, params = {}, triesLeft = 40) {
   return result;
 }
 
+function isImageSkipped() {
+  return existsSync(join(source, 'Dockerfile')) && spawnSync('docker', ['info'], { stdio: 'ignore' }).status !== 0;
+}
+
+/** Builds the Docker image, starts it, and runs the tests of what was built against it. */
+async function findImageProblem() {
+  if (!existsSync(join(copy, 'Dockerfile'))) return undefined;
+  if (isImageSkipped()) return void console.log('\n== Docker image: SKIPPED, because no Docker answers on this computer');
+  if (frontmcp && !putPackagesInImage()) return 'FrontMCP packages for the Docker image';
+  const name = `frontmcp-check-${template}-${port}`;
+  const docker = (...args) => spawnSync('docker', args, { encoding: 'utf8' }).stdout.trim();
+  try {
+    if (!runStep(['Docker image', 'docker', ['build', '--tag', name, '.']])) return 'Docker image';
+    if (!runStep(['Docker container', 'docker', ['run', '--detach', '--name', name, '--publish', `127.0.0.1:${port}:3000`, name]])) return 'Docker container';
+    if (!runStep(['tests of the container', 'npm', ['run', 'test:e2e'], { SERVER_URL: `http://localhost:${port}` }])) return 'tests of the container';
+    if (!(Number(docker('exec', name, 'id', '-u')) > 0)) return 'user of the container, which is root';
+    for (let tries = 0; tries < 45 && docker('inspect', '--format', '{{.State.Health.Status}}', name) === 'starting'; tries++) await pause(1_000);
+    const health = docker('inspect', '--format', '{{.State.Health.Status}}', name);
+    console.log(`== The container says that it is ${health}`);
+    return health === 'healthy' ? undefined : 'health check of the container';
+  } finally {
+    spawnSync('docker', ['logs', '--tail', '20', name], { stdio: 'inherit' });
+    spawnSync('docker', ['rm', '--force', name], { stdio: 'ignore' });
+    spawnSync('docker', ['rmi', '--force', name], { stdio: 'ignore' });
+  }
+}
+
+/** The image installs its packages itself, so its package.json has to name the ones that were asked for. */
+function putPackagesInImage() {
+  let packages = packagesToInstall(frontmcp);
+  if (existsSync(frontmcp)) {
+    mkdirSync(join(copy, 'packed'));
+    packages = packages.map((path) => {
+      cpSync(path, join(copy, 'packed', basename(path)));
+      return `./packed/${basename(path)}`;
+    });
+    const dockerfile = join(copy, 'Dockerfile');
+    writeFileSync(dockerfile, readFileSync(dockerfile, 'utf8').replace('RUN npm ci\n', 'COPY packed ./packed\nRUN npm ci\n'));
+  }
+  return runStep(['FrontMCP packages for the Docker image', 'npm', ['install', '--package-lock-only', '--save-exact', '--no-audit', '--no-fund', ...packages]]);
+}
+
 /** Runs the browser tests in the Chrome of this computer, so there is no browser to download. */
 function useInstalledChrome() {
   const config = join(copy, 'playwright.config.ts');
@@ -155,20 +204,25 @@ function useInstalledChrome() {
 
 /** The template's FrontMCP packages, in the version or from the files that were asked for. */
 function packagesToInstall(versionOrFolder) {
-  const { dependencies } = JSON.parse(readFileSync(join(copy, 'package.json'), 'utf8'));
-  const used = Object.keys(dependencies).filter((name) => name.startsWith('@frontmcp/'));
+  const { dependencies, devDependencies } = JSON.parse(readFileSync(join(copy, 'package.json'), 'utf8'));
+  const used = Object.keys({ ...dependencies, ...devDependencies }).filter((name) => name.startsWith('@frontmcp/') || name === 'frontmcp');
   if (!existsSync(versionOrFolder)) return used.map((name) => `${name}@${versionOrFolder}`);
   return findPackedFiles(resolve(versionOrFolder), used);
 }
 
-/** The .tgz files of these packages, and of the FrontMCP packages they need in turn. */
-function findPackedFiles(folder, names) {
+function readPackedFiles(folder) {
   const packed = new Map();
   for (const file of readdirSync(folder).filter((name) => name.endsWith('.tgz'))) {
     const path = join(folder, file);
     const manifest = JSON.parse(execFileSync('tar', ['-xzOf', path, 'package/package.json'], { encoding: 'utf8' }));
     packed.set(manifest.name, { path, needs: Object.keys(manifest.dependencies ?? {}) });
   }
+  return packed;
+}
+
+/** The .tgz files of these packages, and of the FrontMCP packages they need in turn. */
+function findPackedFiles(folder, names) {
+  const packed = readPackedFiles(folder);
   const found = new Set();
   const collect = (name) => {
     const entry = packed.get(name);

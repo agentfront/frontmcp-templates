@@ -4,9 +4,9 @@ Nine small MCP servers to start from, built with [FrontMCP](https://frontmcp.dev
 
 | Starter | Take it to | Runs on |
 | --- | --- | --- |
-| [**FrontMCP Starter**](./starter) | Start a new MCP server | [Vercel](./starter/vercel) · [Cloudflare](./starter/cloudflare) |
-| [**OpenAPI to MCP**](./openapi) | Use an API you already have | [Vercel](./openapi/vercel) · [Cloudflare](./openapi/cloudflare) |
-| [**Code Mode**](./code-mode) | Answer questions that take many calls | [Vercel](./code-mode/vercel) · [Cloudflare](./code-mode/cloudflare) |
+| [**FrontMCP Starter**](./starter) | Start a new MCP server | [Vercel](./starter/vercel) · [Cloudflare](./starter/cloudflare) · [Node.js](./starter/node) · [Command line](./starter/cli) |
+| [**OpenAPI to MCP**](./openapi) | Use an API you already have | [Vercel](./openapi/vercel) · [Cloudflare](./openapi/cloudflare) · [Node.js](./openapi/node) |
+| [**Code Mode**](./code-mode) | Answer questions that take many calls | [Vercel](./code-mode/vercel) · [Cloudflare](./code-mode/cloudflare) · [Node.js](./code-mode/node) |
 | [**Approvals**](./approvals) | Let a person say yes first | [Vercel](./approvals/vercel) |
 | [**Events**](./events) | Tell the chat when something happens | [Vercel](./events/vercel) |
 | [**Sign-in**](./sign-in) | Give each person their own answer | [Vercel](./sign-in/vercel) |
@@ -23,6 +23,8 @@ starter/
   README.md      what it shows, what to ask, where it can run
   vercel/        a complete project for Vercel
   cloudflare/    a complete project for Cloudflare Workers
+  node/          the MCP server alone, for your own computer or a container
+  cli/           the same tools as a command line program
 openapi/
   …
 scripts/         for people who work on this repository
@@ -43,16 +45,16 @@ Open http://localhost:3000, and add http://localhost:3000/mcp to an AI app on yo
 
 ## Work on this repository
 
-- **The Vercel version is the original.** `scripts/cloudflare.mjs` writes the Cloudflare version from it, so don’t change a `cloudflare/` folder by hand. What is different there is in `scripts/cloudflare/`.
+- **The Vercel version is the original.** `scripts/platforms.mjs` writes the other versions from it, so don’t change a `cloudflare/`, `node/` or `cli/` folder by hand. What is different there is in the folder of the same name in `scripts/`.
 - **Test one starter, or all of them,** from a clean copy, as somebody who just downloaded it:
 
 ```bash
-node scripts/cloudflare.mjs --check
-node scripts/check.mjs <starter> <vercel|cloudflare>
+node scripts/platforms.mjs --check
+node scripts/check.mjs <starter> <vercel|cloudflare|node|cli>
 node scripts/check-all.mjs
 ```
 
-Each project is installed, type checked, tested, built, and opened in a real browser. With `--frontmcp <version>`, or a folder with packed packages, it is tested with another FrontMCP than the one it names.
+Each project is installed, type checked, tested and built. Then its page is opened in a real browser, or its server or program is called. A `node/` project is tested once more in its Docker image, where Docker runs. With `--frontmcp <version>`, or a folder with packed packages, it is tested with another FrontMCP than the one it names.
 
 ### How the starters stay up to date
 

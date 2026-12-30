@@ -1,0 +1,10 @@
+node_modules
+dist
+tests
+.git
+.gitignore
+.dockerignore
+Dockerfile
+*.md
+.env*
+.frontmcp

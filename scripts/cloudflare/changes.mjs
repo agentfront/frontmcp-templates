@@ -1,10 +1,16 @@
-/** What is different on Cloudflare. An edit is a pair: what the original says, exactly once, and what to say instead. */
+/** What is different on Cloudflare. See scripts/platforms.mjs. */
 
 /** The starters that have a Cloudflare version. */
 export const TEMPLATES = ['starter', 'openapi', 'code-mode'];
 
+/** What no file of a Cloudflare version may still say. */
+export const LEFTOVERS = /vercel|botid|upstash|ai gateway|shared ?chat/i;
+
+export const FILES = 'scripts/cloudflare/files';
+export const foldersOf = (template) => [`${FILES}/all`, `${FILES}/${template}`];
+
 /** The chat on the owner's credit needs a store and a gateway, so it is not in the Cloudflare versions. */
-export const LEFT_OUT = [
+const LEFT_OUT = [
   '.env.example',
   'app/api/chat/route.ts',
   'lib/chat-error.ts',
@@ -14,6 +20,8 @@ export const LEFT_OUT = [
   'tests/chat-messages.spec.ts',
   'tests/chat-route.spec.ts',
 ];
+
+export const choiceOf = () => ({ without: LEFT_OUT });
 
 const REPOSITORY = 'agentfront/frontmcp-templates';
 const EXAMPLE_ADDRESS = 'https://your-app.your-name.workers.dev';
@@ -258,8 +266,11 @@ const SCRIPTS = {
   deploy: 'wrangler deploy --config dist/server/wrangler.json',
 };
 
+/** FrontMCP loads it only when it needs it. */
+export const MCP_CLIENT = { '@modelcontextprotocol/client': '^2.6.0' };
+
 const ADDED_DEPENDENCIES = {
-  '@modelcontextprotocol/client': '^2.6.0',
+  ...MCP_CLIENT,
   'react-server-dom-webpack': '^19.3.1',
   vinext: '^1.4.9',
 };
@@ -285,4 +296,4 @@ export function packageOf(template, { name, version, scripts, dependencies, devD
   };
 }
 
-const sortByName = (packages) => Object.fromEntries(Object.entries(packages).sort(([one], [other]) => (one < other ? -1 : 1)));
+export const sortByName = (packages) => Object.fromEntries(Object.entries(packages).sort(([one], [other]) => (one < other ? -1 : 1)));
