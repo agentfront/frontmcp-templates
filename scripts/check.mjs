@@ -2,11 +2,12 @@
  * Tests one template from a clean copy, as someone who just downloaded it.
  * node scripts/check.mjs <template> <vercel|cloudflare> [--frontmcp <version, or a folder with .tgz files>] [--chrome]
  */
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { setTimeout as pause } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -41,8 +42,8 @@ const steps = [
   // A deployment goes here: deploy the copy, then run the browser tests once more with its address as BASE_URL
 ];
 
-const failed = steps.find((step) => !runStep(step) || (step[0] === 'build' && !hasRuntimePackages()));
-if (failed) stop(`FAILED: ${template} on ${host}, at "${failed[0]}". The copy is still in ${copy}`);
+const failed = steps.find((step) => !runStep(step) || (step[0] === 'build' && !hasRuntimePackages()))?.[0] ?? (await findMissingWidget());
+if (failed) stop(`FAILED: ${template} on ${host}, at "${failed}". The copy is still in ${copy}`);
 rmSync(copy, { recursive: true, force: true });
 console.log(`\nPASSED: ${template} on ${host}`);
 
@@ -84,6 +85,51 @@ function hasRuntimePackages() {
   const missing = ['ioredis', '@upstash/redis'].filter((name) => dependencies[name] && !deployed.includes(`node_modules/${name}/`));
   if (missing.length) console.error(`A deployment would be missing ${missing.join(' and ')}.`);
   return missing.length === 0;
+}
+
+/**
+ * FrontMCP builds a React widget when the server starts. A deployment that is missing a package for it answers with an empty page.
+ * So this starts the server in an empty folder, with only the files that Next.js would deploy, and reads every widget.
+ */
+async function findMissingWidget() {
+  const { dependencies } = JSON.parse(readFileSync(join(copy, 'package.json'), 'utf8'));
+  if (host !== 'vercel' || !dependencies['@frontmcp/ui']) return undefined;
+  const config = join(copy, 'next.config.ts');
+  writeFileSync(config, readFileSync(config, 'utf8').replace('NextConfig = {', "NextConfig = {\n  output: 'standalone',"));
+  if (!runStep(['build with the deployed files only', 'npm', ['run', 'build']])) return 'build with the deployed files only';
+
+  const deployed = mkdtempSync(join(tmpdir(), 'frontmcp-deployed-'));
+  cpSync(join(copy, '.next/standalone'), deployed, { recursive: true, verbatimSymlinks: true });
+  const server = spawn(process.execPath, ['server.js'], { cwd: deployed, env: { ...environment, NODE_ENV: 'production', MEMORY_STORE: 'on' }, stdio: 'ignore' });
+  try {
+    const { tools } = await askDeployed('tools/list');
+    const uris = tools.flatMap(({ _meta }) => _meta?.ui?.resourceUri ?? []);
+    for (const uri of uris) {
+      const { contents } = await askDeployed('resources/read', { uri });
+      const [, code = ''] = contents[0].text.split('<script type="module">');
+      const isBuilt = code.indexOf('</script>') > 10_000;
+      console.log(`== ${uri} in a deployment: ${contents[0].text.length} characters, ${isBuilt ? 'with' : 'WITHOUT'} the code of the widget`);
+      if (!isBuilt) return `${uri} in a deployment`;
+    }
+    return uris.length > 0 ? undefined : 'the list of widgets in a deployment';
+  } finally {
+    server.kill();
+    rmSync(deployed, { recursive: true, force: true });
+  }
+}
+
+/** Asks the server as an app that shows widgets. It may still be starting. */
+async function askDeployed(method, params = {}, triesLeft = 40) {
+  const capabilities = { extensions: { 'io.modelcontextprotocol/ui': { mimeTypes: ['text/html;profile=mcp-app'] } } };
+  const _meta = { 'io.modelcontextprotocol/protocolVersion': '2026-07-28', 'io.modelcontextprotocol/clientInfo': { name: 'check', version: '1' }, 'io.modelcontextprotocol/clientCapabilities': capabilities };
+  const headers = { 'content-type': 'application/json', accept: 'application/json, text/event-stream', 'mcp-protocol-version': '2026-07-28', 'mcp-method': method, ...(params.uri && { 'mcp-name': params.uri }) };
+  const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method, params: { ...params, _meta } });
+  const response = await fetch(`http://localhost:${port}/mcp`, { method: 'POST', headers, body }).catch(() => undefined);
+  if (!response && triesLeft > 0) return pause(250).then(() => askDeployed(method, params, triesLeft - 1));
+  const text = (await response?.text()) ?? '';
+  const { result, error } = JSON.parse(text.split('\n').find((line) => line.startsWith('data: '))?.slice(6) ?? (text || '{}'));
+  if (!result) throw new Error(`The deployed server did not answer ${method}: ${error?.message ?? response?.status}`);
+  return result;
 }
 
 /** Runs the browser tests in the Chrome of this computer, so there is no browser to download. */
