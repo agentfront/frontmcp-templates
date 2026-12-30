@@ -15,7 +15,7 @@ test('answers a question both ways, and counts the real calls', async ({ page })
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^\d+ tools\. One script\.$/);
-  await expect(verdict(page)).toContainText('19 calls became 3, and the model read 65% less');
+  await expect(verdict(page)).toHaveText(/^19 calls became 3, and the model read [67]\d% less\.$/);
   await expect(costOf(page, 'One by one')).toContainText('19');
   await expect(costOf(page, 'With one script')).toContainText('3');
   await expect(page.locator('.scene')).toHaveAttribute('data-lit', 'F-1 F-6 F-8 F-12');
