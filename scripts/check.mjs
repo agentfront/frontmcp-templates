@@ -24,7 +24,7 @@ const environment = {
   WRANGLER_SEND_METRICS: 'false',
   NEXT_TELEMETRY_DISABLED: '1',
 };
-const source = host === 'cloudflare' ? join(ROOT, 'cloudflare', template) : join(ROOT, template);
+const source = join(ROOT, template, host);
 if (!existsSync(join(source, 'package.json'))) stop(`There is no ${host} version of ${template}.`);
 
 const copy = mkdtempSync(join(tmpdir(), `frontmcp-${template}-${host}-`));

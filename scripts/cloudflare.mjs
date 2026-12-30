@@ -1,4 +1,4 @@
-/** Writes cloudflare/<template> from <template>. With --check it writes nothing, and fails when a folder is out of date. */
+/** Writes <template>/cloudflare from <template>/vercel. With --check it writes nothing, and fails when a folder is out of date. */
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -15,7 +15,7 @@ const isCheck = process.argv.includes('--check');
 const problems = [];
 
 for (const template of TEMPLATES) {
-  const folder = `cloudflare/${template}`;
+  const folder = `${template}/cloudflare`;
   const wanted = buildFiles(template);
   reportLeftovers(folder, wanted);
   if (isCheck) compare(folder, wanted);
@@ -38,14 +38,14 @@ function listFiles(folder) {
 /** Every file of the Cloudflare version, by path: the template's own, then ours on top, then the edits. */
 function buildFiles(template) {
   const files = new Map();
-  for (const folder of [template, `${FILES}/all`, `${FILES}/${template}`]) {
+  for (const folder of [`${template}/vercel`, `${FILES}/all`, `${FILES}/${template}`]) {
     for (const file of listFiles(folder)) files.set(file, readFileSync(join(ROOT, folder, file)));
   }
   for (const file of LEFT_OUT) {
-    if (!files.delete(file)) problems.push(`${template}/${file} is gone. Take it out of LEFT_OUT.`);
+    if (!files.delete(file)) problems.push(`${template}/vercel/${file} is gone. Take it out of LEFT_OUT.`);
   }
   for (const [file, edits] of editsOf(template)) {
-    files.set(file, Buffer.from(applyEdits(`${template}/${file}`, files.get(file)?.toString() ?? '', edits)));
+    files.set(file, Buffer.from(applyEdits(`${template}/vercel/${file}`, files.get(file)?.toString() ?? '', edits)));
   }
   const packageJson = packageOf(template, JSON.parse(files.get('package.json').toString()));
   return files.set('package.json', Buffer.from(`${JSON.stringify(packageJson, null, 2)}\n`));
