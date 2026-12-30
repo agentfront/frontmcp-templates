@@ -14,8 +14,7 @@ An MCP server built with FrontMCP 2, inside a Next.js app. The tool `show_seats`
 - `summary` must be good without a picture, because an app without widgets shows only that. Never list all seats there.
 - A tool with `ui` returns a plain object that fits its `outputSchema`. Don't return `content` yourself.
 - Tools are in `mcp/tools/`, one file each. Add a new one to `tools` in `mcp/server.ts`, or no client finds it.
-- Set `autoResize: true` for every widget, or the app does not hear how high it is.
-- A widget runs in a locked frame, with no cookies, no storage and no other address. Build it with `resourceMode: 'inline'`, so it has everything in it.
+- A widget runs in a locked frame, with no cookies, no storage and no other address. Its page has everything in it, React too: leave `resourceMode` unset.
 - A package that a widget imports must be in `WIDGET_PACKAGES` in `next.config.ts`. Otherwise it works on your computer, and is an empty page in a deployment.
 - Tell the model what the person did with `useUpdateModelContext`. Send facts, and no text that a stranger wrote.
 - Never put a secret in an answer or in a widget file.

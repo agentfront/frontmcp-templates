@@ -11,7 +11,7 @@ import { describeSeats } from '../describe-seats';
 import { TheaterTool } from '../theater-tool';
 
 const inputSchema = {
-  showId: showId.meta({ examples: ['tempest', 'dream', 'hamlet'] }),
+  showId: showId.meta({ examples: ['dream', 'tempest', 'hamlet'] }),
   people: z.number().int().min(1).max(RULES.mostSeats).default(2).describe('How many seats next to each other'),
   mark: z.enum(WISHES).optional().describe('Mark the best free seats there, for the person to look at. Leave it out when they only want to see the map'),
 };
@@ -23,13 +23,9 @@ const inputSchema = {
   inputSchema,
   outputSchema: seatMap.shape,
   annotations: { readOnlyHint: true, openWorldHint: false },
+  // The page is built once, with React in it. Each answer only carries its data
   ui: {
     template: { file: join(process.cwd(), 'mcp/widgets/seat-map.widget.tsx') },
-    // The page is built once, and has everything in it. Each answer only carries its data
-    servingMode: 'static',
-    resourceMode: 'inline',
-    widgetAccessible: true,
-    autoResize: true,
     widgetDescription: 'The seat map of the hall. The person picks seats on it, and holds them for a few minutes',
   },
 })

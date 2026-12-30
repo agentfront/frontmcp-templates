@@ -29,13 +29,7 @@ The button adds an Upstash Redis store, which remembers the held seats. When the
 **A widget is one block more in a tool:**
 
 ```ts
-ui: {
-  template: { file: join(process.cwd(), 'mcp/widgets/seat-map.widget.tsx') },
-  servingMode: 'static',
-  resourceMode: 'inline',
-  widgetAccessible: true,
-  autoResize: true,
-},
+ui: { template: { file: join(process.cwd(), 'mcp/widgets/seat-map.widget.tsx') } },
 ```
 
 The server builds the page once, when it starts. It has everything in it, React too, about 280 KB. Each answer only carries the data.

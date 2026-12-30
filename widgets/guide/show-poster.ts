@@ -13,9 +13,6 @@ import { findShow, type ShowId } from '@/theater/shows';
   annotations: { readOnlyHint: true, openWorldHint: false },
   ui: {
     template: { file: join(process.cwd(), 'mcp/widgets/poster.widget.tsx') },
-    servingMode: 'static',
-    resourceMode: 'inline',
-    autoResize: true,
   },
 })
 export class ShowPosterTool extends ToolContext {
