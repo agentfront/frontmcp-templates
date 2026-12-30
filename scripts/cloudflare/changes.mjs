@@ -1,5 +1,6 @@
 /** What is different on Cloudflare. An edit is a pair: what the original says, exactly once, and what to say instead. */
 
+/** The starters that have a Cloudflare version. */
 export const TEMPLATES = ['starter', 'openapi', 'code-mode'];
 
 /** The chat on the owner's credit needs a store and a gateway, so it is not in the Cloudflare versions. */
@@ -71,20 +72,20 @@ const ASSISTANT_TEST = [
 ];
 
 const siteOf = (template) => [
-  [`tree/main/${template}`, `tree/main/cloudflare/${template}`],
-  ['https://vercel.com/new/clone?repository-url=${encodeURIComponent(REPOSITORY)}', 'https://deploy.workers.cloudflare.com/?url=${REPOSITORY}'],
+  [`tree/main/${template}/vercel`, `tree/main/${template}/cloudflare`],
+  [`https://vercel.com/new/clone?project-name=frontmcp-${template}&repository-name=frontmcp-${template}&repository-url=\${encodeURIComponent(REPOSITORY)}`, 'https://deploy.workers.cloudflare.com/?url=${REPOSITORY}'],
 ];
 
 const firstStepOf = (template) => [
   ["import { REPOSITORY } from '@/lib/site';\n", ''],
   [
     /npx create-next-app@latest (\S+) --example \$\{REPOSITORY\}\\ncd \S+\\nnpm run dev/,
-    `npx degit ${REPOSITORY}/cloudflare/${template} $1\\ncd $1\\nnpm install\\nnpm run dev`,
+    `npx degit ${REPOSITORY}/${template}/cloudflare $1\\ncd $1\\nnpm install\\nnpm run dev`,
   ],
 ];
 
 const DEPLOY_BUTTON = (template) =>
-  `[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/${REPOSITORY}/tree/main/cloudflare/${template})`;
+  `[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/${REPOSITORY}/tree/main/${template}/cloudflare)`;
 
 const ON_CLOUDFLARE = `## On Cloudflare
 
