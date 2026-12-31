@@ -7,7 +7,7 @@ Nine small MCP servers to start from, built with [FrontMCP](https://frontmcp.dev
 | [**FrontMCP Starter**](./starter) | Start a new MCP server | [Vercel](./starter/vercel) · [Cloudflare](./starter/cloudflare) · [Node.js](./starter/node) · [Command line](./starter/cli) |
 | [**OpenAPI to MCP**](./openapi) | Use an API you already have | [Vercel](./openapi/vercel) · [Cloudflare](./openapi/cloudflare) · [Node.js](./openapi/node) |
 | [**Code Mode**](./code-mode) | Answer questions that take many calls | [Vercel](./code-mode/vercel) · [Cloudflare](./code-mode/cloudflare) · [Node.js](./code-mode/node) |
-| [**Approvals**](./approvals) | Let a person say yes first | [Vercel](./approvals/vercel) |
+| [**Approvals**](./approvals) | Let a person say yes first | [Vercel](./approvals/vercel) · [Cloudflare](./approvals/cloudflare) |
 | [**Events**](./events) | Tell the chat when something happens | [Vercel](./events/vercel) |
 | [**Sign-in**](./sign-in) | Give each person their own answer | [Vercel](./sign-in/vercel) |
 | [**Widgets**](./widgets) | Let people click on the answer | [Vercel](./widgets/vercel) · [Cloudflare](./widgets/cloudflare) |

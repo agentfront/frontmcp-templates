@@ -4,12 +4,13 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { ROOT } from '../projects.mjs';
-import { deployButton, EXAMPLE_ADDRESS, REPOSITORY } from './shared.mjs';
+import { CHAT, deployButton, EXAMPLE_ADDRESS, REPOSITORY, WORKBENCH } from './shared.mjs';
+import * as approvals from './starters/approvals.mjs';
 import * as skills from './starters/skills.mjs';
 import * as widgets from './starters/widgets.mjs';
 
 /** The starters whose differences fill a file of their own. */
-const STARTERS = { skills, widgets };
+const STARTERS = { skills, widgets, approvals };
 
 /** The starters that have a Cloudflare version. */
 export const TEMPLATES = ['starter', 'openapi', 'code-mode', ...Object.keys(STARTERS)];
@@ -69,27 +70,6 @@ const PAGE = [
   ['  const sharedChat = isSharedChatOn();\n', ''],
   ["      {sharedChat && HAS_BOT_CHECK && <BotIdClient protect={[{ path: '/api/chat', method: 'POST' }]} />}\n", ''],
   [' sharedChat={sharedChat}', ''],
-];
-
-const WORKBENCH = [
-  ['{ tools, sharedChat }', '{ tools }'],
-  ['; sharedChat: boolean }', ' }'],
-  [' sharedChat={sharedChat}', ''],
-];
-
-const CHAT = [
-  ['DefaultChatTransport, ', ''],
-  ["import { MAX_MESSAGE_LENGTH } from '@/lib/chat-messages';\n", ''],
-  ['function Chat({ sharedChat, ', 'function Chat({ '],
-  [/sharedChat: boolean;\s+/, ''],
-  [/new SwitchableTransport\(new DefaultChatTransport\(\{ api.+\}\)\)/, 'new SwitchableTransport()'],
-  ['useState(!sharedChat)', 'useState(true)'],
-  ['sharedChat || ownKey', 'ownKey'],
-  ["{ownKey ? `On your ${ownKey.providerName} key, straight from this browser.` : 'Free to try, with limits.'}", 'On your {ownKey?.providerName} key, straight from this browser.'],
-  ["{ownKey ? 'Change key' : 'Use your own key'}", 'Change key'],
-  ['        maxLength={MAX_MESSAGE_LENGTH}\n', ''],
-  ['{readError(error)}', "{error.message || 'The assistant could not answer.'}"],
-  [/\nfunction readError[^]+$/, ''],
 ];
 
 const CONNECT = [

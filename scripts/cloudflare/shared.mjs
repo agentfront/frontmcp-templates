@@ -107,6 +107,9 @@ export const VITEST_RUNTIME = [
   "resolve: { alias: { '@': fileURLToPath(new URL('.', import.meta.url)), 'cloudflare:workers': fileURLToPath(new URL('tests/helpers/cloudflare-workers.ts', import.meta.url)) } },",
 ];
 
+/** vinext stands for Next.js in the build, and in the tests too. */
+export const VITEST_NEXT = ["'cloudflare:workers': ", "'next/server': 'vinext/shims/server', 'cloudflare:workers': "];
+
 export const VITEST_WIDGETS = [
   ["import { defineConfig } from 'vitest/config';\n", "import { defineConfig } from 'vitest/config';\n\nimport { compiledWidgets } from './compiled-widgets.ts';\n"],
   ['export default defineConfig({\n', 'export default defineConfig({\n  plugins: [compiledWidgets()],\n'],
@@ -129,3 +132,31 @@ export const WIDGET_NEXT_CONFIG = [[/\/\*\* The server builds the widget when it
 
 /** The configuration of Vite imports a file with its ending. */
 export const TYPESCRIPT_WIDGETS = [['    "noEmit": true,\n', '    "noEmit": true,\n    "allowImportingTsExtensions": true,\n']];
+
+export const VISIT_COMMENT = '/** The settings are read on every visit, so a new one works as soon as the Worker has it. */';
+
+/** The rule about Next.js and node_modules, which some originals have. */
+export const NODE_MODULES_RULE = [/- Keep `serverExternalPackages.+\n/, ''];
+
+export const WORKBENCH = [
+  ['{ tools, sharedChat }', '{ tools }'],
+  ['; sharedChat: boolean }', ' }'],
+  [' sharedChat={sharedChat}', ''],
+];
+
+/** All of the chat but the line that shows an error. */
+export const CHAT_ON_OWN_KEY = [
+  ['DefaultChatTransport, ', ''],
+  ["import { MAX_MESSAGE_LENGTH } from '@/lib/chat-messages';\n", ''],
+  [/(function Chat\(\{.*?)sharedChat, /, '$1'],
+  [/sharedChat: boolean;\s+/, ''],
+  [/new SwitchableTransport\(new DefaultChatTransport\(\{ api.+\}\)\)/, 'new SwitchableTransport()'],
+  ['useState(!sharedChat)', 'useState(true)'],
+  ['sharedChat || ownKey', 'ownKey'],
+  ["{ownKey ? `On your ${ownKey.providerName} key, straight from this browser.` : 'Free to try, with limits.'}", 'On your {ownKey?.providerName} key, straight from this browser.'],
+  ["{ownKey ? 'Change key' : 'Use your own key'}", 'Change key'],
+  ['        maxLength={MAX_MESSAGE_LENGTH}\n', ''],
+  [/\nfunction readError[^]+$/, ''],
+];
+
+export const CHAT = [...CHAT_ON_OWN_KEY, ['{readError(error)}', "{error.message || 'The assistant could not answer.'}"]];

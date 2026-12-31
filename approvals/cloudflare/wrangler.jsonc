@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "frontmcp-approvals",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "fetch_redirect_error"],
+  "assets": {
+    "directory": "dist/client",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "not_found_handling": "none",
+    "run_worker_first": ["/*", "!/_next/static/*"]
+  },
+  // The first deployment creates it. It is on the free plan too
+  "durable_objects": { "bindings": [{ "name": "REFUNDS", "class_name": "RefundStore" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RefundStore"] }],
+  "observability": { "enabled": true }
+}
