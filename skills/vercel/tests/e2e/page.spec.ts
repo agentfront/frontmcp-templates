@@ -70,9 +70,12 @@ test('can be baked with the keyboard alone', async ({ page }) => {
   for (const name of RECIPE_CHOICES) {
     const button = kitchen(page).getByRole('button', { name, exact: true });
     await expect(button).toHaveAttribute('aria-disabled', 'false');
-    await button.focus();
-    await page.keyboard.press('Enter');
-    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    // Nothing on the page tells when it runs, and before that no key does anything
+    await expect(async () => {
+      await button.focus();
+      if ((await button.getAttribute('aria-pressed')) === 'false') await page.keyboard.press('Enter');
+      await expect(button).toHaveAttribute('aria-pressed', 'true', { timeout: 1_000 });
+    }).toPass({ timeout: 15_000 });
     await expect(button).toBeFocused();
   }
   await expect(kitchen(page).getByRole('figure').first()).toContainText('golden croissants');

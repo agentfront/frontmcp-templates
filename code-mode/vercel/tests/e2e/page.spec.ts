@@ -140,6 +140,8 @@ test('answers AI apps on an older MCP version', async ({ request }) => {
 
 test('works with the keyboard alone', async ({ page }) => {
   await page.goto('/');
+  // Only the running page shows this, and before it runs no key does anything
+  await expect(answer(page)).toContainText('The script made 19 calls on the server.');
   await page.getByRole('tab', { name: /Run it/ }).focus();
   await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('tabpanel', { name: /Add a tool/ })).toContainText("name: 'count_hives'");

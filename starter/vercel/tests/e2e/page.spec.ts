@@ -118,6 +118,8 @@ test('answers AI apps on an older MCP version', async ({ request }) => {
 
 test('works with the keyboard alone', async ({ page }) => {
   await page.goto('/');
+  // Only the running page shows this, and before it runs no key does anything
+  await expect(widget(page).getByText('Arrives Friday')).toBeVisible();
   await page.getByRole('tab', { name: 'Call a tool' }).focus();
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('tab', { name: 'Ask an AI' })).toBeFocused();
