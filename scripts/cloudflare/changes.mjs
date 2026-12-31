@@ -55,7 +55,7 @@ export async function generateMetadata(): Promise<Metadata> {
 `;
 
 const LAYOUT = [
-  ["from 'next/font/google';\n", "from 'next/font/google';\nimport { headers } from 'next/headers';\n"],
+  ["from 'next/font/local';\n", "from 'next/font/local';\nimport { headers } from 'next/headers';\n"],
   ['export const metadata: Metadata', 'const about: Metadata'],
   ['export const viewport', `${ADDRESS_FROM_REQUEST}export const viewport`],
 ];
