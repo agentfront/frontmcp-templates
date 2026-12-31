@@ -245,11 +245,18 @@ function findPackedFiles(folder, names) {
   return [...found];
 }
 
-function findFreePort() {
+/** Some tests also listen on the ports after this one. Below 32768, no outgoing connection takes one of them in between. */
+async function findFreePort() {
+  for (;;) {
+    const first = 20_000 + Math.floor(Math.random() * 12_000);
+    const free = await Promise.all(Array.from({ length: 20 }, (_, place) => isFree(first + place)));
+    if (free.every(Boolean)) return first;
+  }
+}
+
+function isFree(port) {
   return new Promise((done) => {
-    const server = createServer().listen(0, () => {
-      const { port } = server.address();
-      server.close(() => done(port));
-    });
+    const server = createServer().once('error', () => done(false));
+    server.listen(port, () => server.close(() => done(true)));
   });
 }
