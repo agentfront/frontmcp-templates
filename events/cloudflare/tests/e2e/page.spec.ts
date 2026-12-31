@@ -50,15 +50,16 @@ test('refuses the letter of the pirates, by a real answer of the real inbox', as
 });
 
 test('moves, starts again in the middle of the flight, and still tells the truth', async ({ page }) => {
-  test.setTimeout(70_000);
+  // Ships and birds go slower when a machine draws few pictures a second
+  test.setTimeout(250_000);
   await page.goto('/');
-  await yourTurn(page).getByRole('button', { name: 'Let the Aurora in' }).click({ timeout: 20_000 });
-  await expect(page.locator('.bird.has-letter')).toBeVisible({ timeout: 20_000 });
+  await yourTurn(page).getByRole('button', { name: 'Let the Aurora in' }).click({ timeout: 60_000 });
+  await expect(page.locator('.bird.has-letter')).toBeVisible({ timeout: 60_000 });
   await page.locator('.story-picker').getByRole('button', { name: 'Start again' }).click();
-  await expect(who(page, 'The Aurora')).toContainText('Waits outside', { timeout: 20_000 });
+  await expect(who(page, 'The Aurora')).toContainText('Waits outside', { timeout: 60_000 });
   await expect(page.locator('.bird.has-letter')).toHaveCount(0);
   await yourTurn(page).getByRole('button', { name: 'Let the Aurora in' }).click();
-  await expect(talk(page)).toContainText('The Aurora is at pier 1', { timeout: 20_000 });
+  await expect(talk(page)).toContainText('The Aurora is at pier 1', { timeout: 60_000 });
 });
 
 test('the ships below and the harbor above are the same', async ({ page }) => {
