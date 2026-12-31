@@ -1,0 +1,474 @@
+@import 'tailwindcss';
+
+@custom-variant wide (@media (min-width: 1240px));
+@custom-variant max-wide (@media (max-width: 1239px));
+
+/* The colors, sizes and shadows of frontmcp.dev. Change them here to make the page yours. */
+@theme {
+  --color-*: initial;
+  --color-surface: light-dark(#ffffff, #23272f);
+  --color-raised: light-dark(#f6f7f9, #2b303b);
+  --color-ink: light-dark(#23272f, #f6f7f9);
+  --color-ink-2: light-dark(#404756, #ebecf0);
+  --color-muted: light-dark(#5e687e, #aab2c2);
+  --color-line: light-dark(#e5e7eb, #3b4250);
+  --color-line-strong: light-dark(#cfd4dc, #4e5769);
+  --color-control: light-dark(#7d8799, #7d8799);
+  --color-accent: light-dark(#0a7266, #3dbdab);
+  --color-accent-strong: light-dark(#06584f, #74d6c8);
+  --color-accent-soft: light-dark(#e4f5f2, #28433f);
+  --color-on-accent: light-dark(#ffffff, #0b1f1c);
+  --color-danger: light-dark(#a3312a, #f08e84);
+  --color-danger-soft: light-dark(#fbeae8, #46302f);
+  --color-ask: light-dark(#6b3fb5, #c3adf5);
+  --color-ask-soft: light-dark(#f0eafb, #3b3353);
+  --color-code-text: light-dark(#8a5300, #f0b95c);
+  --color-code-keyword: light-dark(#6b3fb5, #b99bf0);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-code), ui-monospace, monospace;
+  --shadow-card: 0 1px 2px rgb(17 32 31 / 5%), 0 12px 32px -8px rgb(17 32 31 / 16%);
+}
+
+:root {
+  color-scheme: light dark;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  overflow-x: clip;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+select {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@utility page {
+  width: 100%;
+  max-width: 1360px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 4vw, 60px);
+}
+
+@utility title {
+  font-size: clamp(2.1rem, 4.4vw, 3.3rem);
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+@utility lead {
+  max-width: 44rem;
+  margin: 20px auto 0;
+  color: var(--color-ink-2);
+  font-size: clamp(1.1rem, 1.5vw, 1.25rem);
+  line-height: 1.6;
+  text-align: center;
+  text-wrap: pretty;
+}
+
+@utility card {
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+@utility glow-panel {
+  border: 1px solid color-mix(in srgb, var(--color-accent) 14%, var(--color-line));
+  border-radius: 20px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, #3fc4ae 20%, var(--color-surface)),
+    color-mix(in srgb, #5b9be0 20%, var(--color-surface)) 55%,
+    color-mix(in srgb, #a58ae8 20%, var(--color-surface))
+  );
+}
+
+@utility control {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 14px;
+  border: 1px solid var(--color-control);
+  border-radius: 10px;
+  background: var(--color-surface);
+  font-size: 16px;
+}
+
+select.control {
+  appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%237d8799' stroke-width='2'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-position: right 12px center;
+  background-repeat: no-repeat;
+  background-size: 16px;
+}
+
+@utility button-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 26px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: 1.05rem;
+  font-weight: 650;
+
+  &:hover:not(:disabled) {
+    background: var(--color-accent-strong);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+
+@utility button-plain {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 24px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 999px;
+  background: var(--color-surface);
+  font-size: 1.05rem;
+  font-weight: 650;
+
+  &:hover:not(:disabled) {
+    background: var(--color-raised);
+  }
+}
+
+@utility link {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .appear {
+    animation: appear 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .scene * {
+    transition: none !important;
+  }
+}
+
+/* On a wide screen the bakery fills the page behind the chat. On a narrow one it stands below it. */
+.story {
+  /* The part of the drawing a narrow screen shows, in the units of the drawing */
+  --from-left: 440;
+  --from-top: 130;
+  --seen-width: 790;
+  --seen-height: 600;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+  padding-bottom: 36px;
+}
+
+.scene-frame {
+  position: relative;
+  z-index: -1;
+  aspect-ratio: var(--seen-width) / var(--seen-height);
+  overflow: hidden;
+}
+
+.scene-frame .scene-canvas {
+  position: absolute;
+  top: calc(var(--from-top) / var(--seen-height) * -100%);
+  left: calc(var(--from-left) / var(--seen-width) * -100%);
+  width: calc(1360 / var(--seen-width) * 100%);
+  aspect-ratio: 1360 / 800;
+}
+
+.scene-canvas > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.bread svg {
+  display: block;
+  width: 100%;
+}
+
+/* A bread that is being baked again is only a shadow of the last one */
+.with-recipe .bread,
+.without-recipe .bread {
+  transition: opacity 300ms, filter 300ms;
+}
+
+[data-waiting='true'] .bread {
+  opacity: 0.18;
+  filter: grayscale(1);
+}
+
+.with-recipe figcaption,
+.without-recipe figcaption {
+  font-size: 15px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.with-recipe figcaption b,
+.without-recipe figcaption b {
+  display: block;
+}
+
+.with-recipe figcaption {
+  margin-top: -8px;
+}
+
+.with-recipe figcaption b {
+  font-size: 1.1rem;
+}
+
+.plate {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 380 / 206;
+  border-radius: 12px;
+  background: light-dark(#fbf3e6, #3a3230);
+}
+
+.plate .bread {
+  width: 100%;
+  padding: 4px 10px;
+}
+
+/* A page of a recipe. It is paper in the dark too */
+.paper-page {
+  padding: 18px 20px 20px;
+  border: 1px solid light-dark(#ecdcc0, #57493c);
+  border-radius: 6px;
+  background: light-dark(#fffaf0, #362f2b);
+  box-shadow: var(--shadow-card);
+}
+
+/* A baking tray */
+.tray {
+  padding: 16px;
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.tray-sheet {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px 10px;
+  padding: 16px 12px 18px;
+  border: 5px solid light-dark(#cbd5dd, #596473);
+  border-radius: 14px;
+  background: light-dark(#f7ead6, #3f3631);
+}
+
+.tray-sheet > li {
+  flex: 0 1 128px;
+}
+
+@media (max-width: 1239px) {
+  .story-chat {
+    order: 1;
+    margin-top: 24px;
+  }
+
+  .story-more {
+    order: 2;
+  }
+
+  .scene-frame {
+    order: 3;
+    margin-top: 12px;
+  }
+
+  .story-chat > .card {
+    max-width: 440px;
+  }
+
+  .story-more .scene-canvas {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: end;
+    max-width: 620px;
+    margin-top: 24px;
+  }
+
+  .story-more :is(.now, .start) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 760px) and (max-width: 1239px) {
+  .story {
+    display: grid;
+    grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+    align-items: start;
+    padding-inline: max(clamp(12px, 3vw, 40px), (100% - 1060px) / 2);
+  }
+
+  .story > * {
+    padding-inline: 10px;
+  }
+
+  .story-words,
+  .scene-frame {
+    grid-column: 1 / -1;
+  }
+
+  .scene-frame {
+    width: min(100%, 860px);
+    justify-self: center;
+  }
+}
+
+@media (min-width: 1240px) {
+  .story {
+    --scene-width: clamp(1300px, 100vw, 1560px);
+    min-height: calc(var(--scene-width) * 800 / 1360 + 20px);
+  }
+
+  .story-chat {
+    margin-top: 20px;
+  }
+
+  .story-chat > .card {
+    width: 366px;
+    margin-bottom: 8px;
+  }
+
+  .scene-frame,
+  .story-more {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .story-more {
+    pointer-events: none;
+  }
+
+  .scene-frame .scene-canvas,
+  .story-more .scene-canvas {
+    position: absolute;
+    top: 0;
+    right: 50%;
+    left: auto;
+    width: var(--scene-width);
+    aspect-ratio: 1360 / 800;
+    translate: min(50%, 50vw - 14px) 0;
+  }
+
+  .story-more :is(.with-recipe, .without-recipe, .now, .start) {
+    position: absolute;
+    top: calc(var(--y) * 100%);
+    left: calc(var(--x) * 100%);
+    pointer-events: auto;
+  }
+
+  .with-recipe {
+    width: calc(var(--scene-width) * 0.25);
+  }
+
+  .without-recipe {
+    width: calc(var(--scene-width) * 0.118);
+  }
+
+  .now {
+    width: calc(var(--scene-width) * 0.216);
+  }
+}
+
+.thinking {
+  display: inline-flex;
+  gap: 0.16em;
+  align-items: center;
+  height: 1em;
+}
+
+.thinking i {
+  width: 0.2em;
+  height: 0.2em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .thinking i {
+    animation: thinking 900ms ease-in-out infinite alternate;
+  }
+
+  .thinking i:nth-child(2) {
+    animation-delay: 180ms;
+  }
+
+  .thinking i:nth-child(3) {
+    animation-delay: 360ms;
+  }
+
+  :is(.step-tab, .part-card) .lifts {
+    transition: transform 320ms cubic-bezier(0.3, 1.5, 0.6, 1);
+  }
+
+  .part-card:hover .lifts {
+    transform: translateY(-8px);
+  }
+
+  .step-tab:hover .lifts {
+    transform: translateY(-14px);
+  }
+
+}
+
+@keyframes thinking {
+  from {
+    opacity: 0.25;
+  }
+}

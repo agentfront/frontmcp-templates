@@ -39,10 +39,21 @@ async function ask(path: string, init?: RequestInit): Promise<HarborView> {
 
 const post = (path: string, body: object = {}) => ask(path, { method: 'POST', body: JSON.stringify(body) });
 
+let creating: Promise<HarborView> | undefined;
+
+/** Two that ask at once get the same harbor. */
+function create() {
+  creating ??= post('/api/harbor').finally(() => {
+    creating = undefined;
+  });
+  return creating;
+}
+
 export async function refreshMyHarbor(): Promise<HarborView> {
   try {
+    await creating;
     const view = await ask('/api/harbor');
-    return view.needs === 'harbor' ? await post('/api/harbor') : view;
+    return view.needs === 'harbor' ? await create() : view;
   } catch (error) {
     change({ state: 'unreachable' });
     throw error;

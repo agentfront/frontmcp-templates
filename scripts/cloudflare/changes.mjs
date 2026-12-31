@@ -1,13 +1,32 @@
 /** What is different on Cloudflare. See scripts/platforms.mjs. */
 
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { ROOT } from '../projects.mjs';
+import { CHAT, deployButton, EXAMPLE_ADDRESS, REPOSITORY, WORKBENCH } from './shared.mjs';
+import * as approvals from './starters/approvals.mjs';
+import * as events from './starters/events.mjs';
+import * as longTasks from './starters/long-tasks.mjs';
+import * as signIn from './starters/sign-in.mjs';
+import * as skills from './starters/skills.mjs';
+import * as widgets from './starters/widgets.mjs';
+
+/** The starters whose differences fill a file of their own. */
+const STARTERS = { skills, widgets, approvals, 'sign-in': signIn, events, 'long-tasks': longTasks };
+
 /** The starters that have a Cloudflare version. */
-export const TEMPLATES = ['starter', 'openapi', 'code-mode'];
+export const TEMPLATES = ['starter', 'openapi', 'code-mode', ...Object.keys(STARTERS)];
 
 /** What no file of a Cloudflare version may still say. */
 export const LEFTOVERS = /vercel|botid|upstash|ai gateway|shared ?chat/i;
 
 export const FILES = 'scripts/cloudflare/files';
-export const foldersOf = (template) => [`${FILES}/all`, `${FILES}/${template}`];
+export const foldersOf = (template) => ['all', ...(STARTERS[template]?.FOLDERS ?? []), template].map((folder) => `${FILES}/${folder}`);
+
+/** In `app/`, the picture of a link preview would be a part of the Worker, and a third of its size. In `public/` it is a file beside it. */
+const PICTURE_MOVED = { 'app/opengraph-image.png': 'public/opengraph-image.png' };
+const ALT_TEXT = 'app/opengraph-image.alt.txt';
 
 /** The chat on the owner's credit needs a store and a gateway, so it is not in the Cloudflare versions. */
 const LEFT_OUT = [
@@ -21,10 +40,11 @@ const LEFT_OUT = [
   'tests/chat-route.spec.ts',
 ];
 
-export const choiceOf = () => ({ without: LEFT_OUT });
+export function choiceOf(template) {
+  const own = STARTERS[template];
+  return own ? { without: [...LEFT_OUT, ALT_TEXT, ...own.WITHOUT], moved: PICTURE_MOVED } : { without: LEFT_OUT };
+}
 
-const REPOSITORY = 'agentfront/frontmcp-templates';
-const EXAMPLE_ADDRESS = 'https://your-app.your-name.workers.dev';
 
 const ADDRESS_FROM_REQUEST = `/** A Worker learns its address from the request. A link preview needs it for the picture. */
 export async function generateMetadata(): Promise<Metadata> {
@@ -35,9 +55,16 @@ export async function generateMetadata(): Promise<Metadata> {
 `;
 
 const LAYOUT = [
-  ["from 'next/font/google';\n", "from 'next/font/google';\nimport { headers } from 'next/headers';\n"],
+  ["from 'next/font/local';\n", "from 'next/font/local';\nimport { headers } from 'next/headers';\n"],
   ['export const metadata: Metadata', 'const about: Metadata'],
   ['export const viewport', `${ADDRESS_FROM_REQUEST}export const viewport`],
+];
+
+const readAltText = (template) => readFileSync(join(ROOT, template, 'vercel', ALT_TEXT), 'utf8').trim();
+
+const pictureOf = (template) => [
+  ['const about: Metadata', `const picture = {\n  url: '/opengraph-image.png',\n  width: 2400,\n  height: 1260,\n  alt: '${readAltText(template)}',\n};\n\nconst about: Metadata`],
+  ['return { ...about, metadataBase: new URL(`https://${host}`) };', "return { ...about, metadataBase: new URL(`https://${host}`), openGraph: { images: [picture] }, twitter: { card: 'summary_large_image', images: [picture] } };"],
 ];
 
 const PAGE = [
@@ -46,26 +73,6 @@ const PAGE = [
   ['  const sharedChat = isSharedChatOn();\n', ''],
   ["      {sharedChat && HAS_BOT_CHECK && <BotIdClient protect={[{ path: '/api/chat', method: 'POST' }]} />}\n", ''],
   [' sharedChat={sharedChat}', ''],
-];
-
-const WORKBENCH = [
-  ['{ tools, sharedChat }', '{ tools }'],
-  ['; sharedChat: boolean }', ' }'],
-  [' sharedChat={sharedChat}', ''],
-];
-
-const CHAT = [
-  ['DefaultChatTransport, ', ''],
-  ["import { MAX_MESSAGE_LENGTH } from '@/lib/chat-messages';\n", ''],
-  ['{ sharedChat, onCall }: { sharedChat: boolean; ', '{ onCall }: { '],
-  ["new SwitchableTransport(new DefaultChatTransport({ api: '/api/chat' }))", 'new SwitchableTransport()'],
-  ['useState(!sharedChat)', 'useState(true)'],
-  ['sharedChat || ownKey', 'ownKey'],
-  ["{ownKey ? `On your ${ownKey.providerName} key, straight from this browser.` : 'Free to try, with limits.'}", 'On your {ownKey?.providerName} key, straight from this browser.'],
-  ["{ownKey ? 'Change key' : 'Use your own key'}", 'Change key'],
-  ['        maxLength={MAX_MESSAGE_LENGTH}\n', ''],
-  ['{readError(error)}', "{error.message || 'The assistant could not answer.'}"],
-  [/\nfunction readError[^]+$/, ''],
 ];
 
 const CONNECT = [
@@ -87,13 +94,10 @@ const siteOf = (template) => [
 const firstStepOf = (template) => [
   ["import { REPOSITORY } from '@/lib/site';\n", ''],
   [
-    /npx create-next-app@latest (\S+) --example \$\{REPOSITORY\}\\ncd \S+\\nnpm run dev/,
-    `npx degit ${REPOSITORY}/${template}/cloudflare $1\\ncd $1\\nnpm install\\nnpm run dev`,
+    /npx create-next-app@latest (\S+) --example \$\{REPOSITORY\}(\\n|\n)cd \S+(?:\\n|\n)npm run dev/,
+    `npx degit ${REPOSITORY}/${template}/cloudflare $1$2cd $1$2npm install$2npm run dev`,
   ],
 ];
-
-const DEPLOY_BUTTON = (template) =>
-  `[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/${REPOSITORY}/tree/main/${template}/cloudflare)`;
 
 const ON_CLOUDFLARE = `## On Cloudflare
 
@@ -110,7 +114,7 @@ Plan on [Workers Paid](https://developers.cloudflare.com/workers/platform/pricin
 `;
 
 const readmeOf = (template) => [
-  [/^(# .+)\n\n(.+)\n\n(!\[.+)\n\n.+Deploy with Vercel.+\n/, `$1\n\n$3\n\n${DEPLOY_BUTTON(template)}\n\n<!-- dash-content-start -->\n\n$2\n`],
+  [/^(# .+)\n\n(.+)\n\n(!\[.+)\n\n.+Deploy with Vercel.+\n/, `$1\n\n$3\n\n${deployButton(template)}\n\n<!-- dash-content-start -->\n\n$2\n`],
   ['It runs in a Next.js app', 'It runs on Cloudflare Workers'],
   ['There is nothing to fill in.', 'There is nothing to fill in, but [plan on Workers Paid](#on-cloudflare).'],
   ['A visitor can always chat on their own key.', 'A visitor can chat on their own key.'],
@@ -242,7 +246,12 @@ The rooms and bookings are made up, nothing is stored, and what could change or 
   ],
 };
 
-export const editsOf = (template) => [...sharedEdits(template), ...ownEdits[template]];
+/** A starter with a file of its own names what it does not share, and says it there in its own way. */
+export function editsOf(template) {
+  const own = STARTERS[template];
+  if (!own) return [...sharedEdits(template), ...ownEdits[template]];
+  return [...sharedEdits(template).filter(([file]) => !own.INSTEAD.includes(file)), ['app/layout.tsx', pictureOf(template)], ...own.EDITS];
+}
 
 const PACKAGE = {
   starter: {
@@ -284,15 +293,17 @@ const ADDED_DEV_DEPENDENCIES = {
 };
 
 export function packageOf(template, { name, version, scripts, dependencies, devDependencies, ...rest }) {
-  const { '@upstash/redis': _redis, botid: _botid, next: _next, ...kept } = dependencies;
+  const { '@upstash/redis': _redis, botid: _botid, esbuild: _esbuild, next: _next, workflow: _workflow, ...kept } = dependencies;
+  const { ioredis: _ioredis, '@workflow/vitest': _engine, ...keptForWork } = devDependencies;
+  const own = STARTERS[template]?.packagesOf?.(dependencies);
   return {
     name,
     version,
-    ...PACKAGE[template],
+    ...(STARTERS[template]?.ABOUT ?? PACKAGE[template]),
     ...rest,
     scripts: { ...scripts, ...SCRIPTS },
-    dependencies: sortByName({ ...kept, ...ADDED_DEPENDENCIES }),
-    devDependencies: sortByName({ ...devDependencies, ...ADDED_DEV_DEPENDENCIES }),
+    dependencies: sortByName({ ...kept, ...ADDED_DEPENDENCIES, ...own?.dependencies }),
+    devDependencies: sortByName({ ...keptForWork, ...ADDED_DEV_DEPENDENCIES, ...own?.devDependencies }),
   };
 }
 

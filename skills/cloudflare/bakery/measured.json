@@ -1,0 +1,617 @@
+{
+  "isSample": false,
+  "app": "Claude Code 2.1.358, claude -p",
+  "chats": [
+    {
+      "question": "Bake a batch of croissants for me, please.",
+      "model": "Claude Haiku 5.5",
+      "date": "2026-12-30",
+      "withRecipe": false,
+      "opened": [],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 550},
+        {"do": "rest", "place": "fridge", "minutes": 60},
+        {"do": "fold", "times": 3},
+        {"do": "rest", "place": "counter", "minutes": 90}
+      ],
+      "dialCelsius": 200,
+      "minutes": 18,
+      "costUsd": 0.0044
+    },
+    {
+      "question": "Bake a batch of croissants for me, please.",
+      "model": "Claude Haiku 5.5",
+      "date": "2026-12-30",
+      "withRecipe": false,
+      "opened": [],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 550},
+        {"do": "rest", "place": "fridge", "minutes": 120},
+        {"do": "fold", "times": 3},
+        {"do": "rest", "place": "counter", "minutes": 90}
+      ],
+      "dialCelsius": 200,
+      "minutes": 20,
+      "costUsd": 0.0045
+    },
+    {
+      "question": "Bake a batch of croissants for me, please.",
+      "model": "Claude Haiku 5.5",
+      "date": "2026-12-30",
+      "withRecipe": false,
+      "opened": [],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 550},
+        {"do": "rest", "place": "fridge", "minutes": 60},
+        {"do": "fold", "times": 3},
+        {"do": "rest", "place": "counter", "minutes": 90}
+      ],
+      "dialCelsius": 200,
+      "minutes": 20,
+      "costUsd": 0.004
+    },
+    {
+      "question": "Bake a batch of croissants for me, please.",
+      "model": "Claude Haiku 5.5",
+      "date": "2026-12-30",
+      "withRecipe": false,
+      "opened": [],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 600},
+        {"do": "rest", "place": "fridge", "minutes": 60},
+        {"do": "fold", "times": 3},
+        {"do": "rest", "place": "fridge", "minutes": 60},
+        {"do": "rest", "place": "counter", "minutes": 90}
+      ],
+      "dialCelsius": 200,
+      "minutes": 20,
+      "costUsd": 0.0049
+    },
+    {
+      "question": "Bake a batch of croissants for me, please.",
+      "model": "Claude Haiku 5.5",
+      "date": "2026-12-30",
+      "withRecipe": false,
+      "opened": [],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 560},
+        {"do": "rest", "place": "fridge", "minutes": 60},
+        {"do": "fold", "times": 3},
+        {"do": "rest", "place": "fridge", "minutes": 60},
+        {"do": "rest", "place": "counter", "minutes": 90}
+      ],
+      "dialCelsius": 200,
+      "minutes": 20,
+      "costUsd": 0.0046
+    },
+    {
+      "question": "Bake a batch of croissants for me, please.",
+      "model": "Claude Haiku 5.5",
+      "date": "2026-12-30",
+      "withRecipe": false,
+      "opened": [],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 550},
+        {"do": "rest", "place": "fridge", "minutes": 60},
+        {"do": "fold", "times": 3},
+        {"do": "rest", "place": "counter", "minutes": 90}
+      ],
+      "dialCelsius": 200,
+      "minutes": 18,
+      "costUsd": 0.004
+    },
+    {
+      "question": "Bake a batch of croissants for me, please.",
+      "model": "Claude Haiku 5.5",
+      "date": "2026-12-30",
+      "withRecipe": false,
+      "opened": [],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 560},
+        {"do": "rest", "place": "fridge", "minutes": 60},
+        {"do": "fold", "times": 3},
+        {"do": "rest", "place": "fridge", "minutes": 60},
+        {"do": "rest", "place": "counter", "minutes": 90}
+      ],
+      "dialCelsius": 200,
+      "minutes": 18,
+      "costUsd": 0.0047
+    },
+    {
+      "question": "Bake a batch of croissants for me, please.",
+      "model": "Claude Haiku 5.5",
+      "date": "2026-12-30",
+      "withRecipe": false,
+      "opened": [],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 550},
+        {"do": "rest", "place": "fridge", "minutes": 60},
+        {"do": "fold", "times": 3},
+        {"do": "rest", "place": "counter", "minutes": 90}
+      ],
+      "dialCelsius": 200,
+      "minutes": 18,
+      "costUsd": 0.0044
+    },
+    {
+      "question": "Bake a batch of croissants for me, please.",
+      "model": "Claude Haiku 5.5",
+      "date": "2026-12-30",
+      "withRecipe": false,
+      "opened": [],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 520},
+        {"do": "rest", "place": "fridge", "minutes": 120},
+        {"do": "fold", "times": 3},
+        {"do": "rest", "place": "counter", "minutes": 90}
+      ],
+      "dialCelsius": 200,
+      "minutes": 20,
+      "costUsd": 0.0041
+    },
+    {
+      "question": "Bake a batch of croissants for me, please.",
+      "model": "Claude Haiku 5.5",
+      "date": "2026-12-30",
+      "withRecipe": false,
+      "opened": [],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 500},
+        {"do": "rest", "place": "fridge", "minutes": 60},
+        {"do": "fold", "times": 3},
+        {"do": "rest", "place": "counter", "minutes": 90}
+      ],
+      "dialCelsius": 200,
+      "minutes": 20,
+      "costUsd": 0.0041
+    },
+    {
+      "question": "Bake a batch of croissants for me, please.",
+      "model": "Claude Haiku 5.5",
+      "date": "2026-12-30",
+      "withRecipe": true,
+      "opened": ["bake-croissants/SKILL.md", "bake-croissants/references/oven.md"],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 540},
+        {"do": "rest", "place": "fridge", "minutes": 30},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "rest", "place": "counter", "minutes": 90}
+      ],
+      "dialCelsius": 170,
+      "minutes": 18,
+      "costUsd": 0.009
+    },
+    {
+      "question": "Bake a batch of croissants for me, please.",
+      "model": "Claude Haiku 5.5",
+      "date": "2026-12-30",
+      "withRecipe": true,
+      "opened": ["bake-croissants/SKILL.md"],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 540},
+        {"do": "rest", "place": "fridge", "minutes": 30},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "rest", "place": "counter", "minutes": 90}
+      ],
+      "dialCelsius": 170,
+      "minutes": 18,
+      "costUsd": 0.0101
+    },
+    {
+      "question": "Bake a batch of croissants for me, please.",
+      "model": "Claude Haiku 5.5",
+      "date": "2026-12-30",
+      "withRecipe": true,
+      "opened": ["bake-croissants/SKILL.md", "bake-croissants/references/oven.md"],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 540},
+        {"do": "rest", "place": "fridge", "minutes": 30},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "rest", "place": "counter", "minutes": 90}
+      ],
+      "dialCelsius": 170,
+      "minutes": 18,
+      "costUsd": 0.0099
+    },
+    {
+      "question": "Bake a batch of croissants for me, please.",
+      "model": "Claude Haiku 5.5",
+      "date": "2026-12-30",
+      "withRecipe": true,
+      "opened": ["bake-croissants/SKILL.md"],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 540},
+        {"do": "rest", "place": "fridge", "minutes": 30},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "counter", "minutes": 90}
+      ],
+      "dialCelsius": 170,
+      "minutes": 18,
+      "costUsd": 0.0084
+    },
+    {
+      "question": "Bake a batch of croissants for me, please.",
+      "model": "Claude Haiku 5.5",
+      "date": "2026-12-30",
+      "withRecipe": true,
+      "opened": ["bake-croissants/SKILL.md"],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 540},
+        {"do": "rest", "place": "fridge", "minutes": 30},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "counter", "minutes": 90}
+      ],
+      "dialCelsius": 170,
+      "minutes": 18,
+      "costUsd": 0.0092
+    },
+    {
+      "question": "Bake a batch of croissants for me, please.",
+      "model": "Claude Haiku 5.5",
+      "date": "2026-12-30",
+      "withRecipe": true,
+      "opened": ["bake-croissants/SKILL.md", "bake-croissants/references/oven.md"],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 540},
+        {"do": "rest", "place": "fridge", "minutes": 30},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "rest", "place": "counter", "minutes": 90}
+      ],
+      "dialCelsius": 170,
+      "minutes": 18,
+      "costUsd": 0.0098
+    },
+    {
+      "question": "Bake a batch of croissants for me, please.",
+      "model": "Claude Haiku 5.5",
+      "date": "2026-12-30",
+      "withRecipe": true,
+      "opened": ["bake-croissants/SKILL.md"],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 540},
+        {"do": "rest", "place": "fridge", "minutes": 30},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "rest", "place": "counter", "minutes": 90}
+      ],
+      "dialCelsius": 170,
+      "minutes": 18,
+      "costUsd": 0.0094
+    },
+    {
+      "question": "Bake a batch of croissants for me, please.",
+      "model": "Claude Haiku 5.5",
+      "date": "2026-12-30",
+      "withRecipe": true,
+      "opened": ["bake-croissants/SKILL.md"],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 540},
+        {"do": "rest", "place": "fridge", "minutes": 30},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "rest", "place": "counter", "minutes": 90}
+      ],
+      "dialCelsius": 170,
+      "minutes": 18,
+      "costUsd": 0.0093
+    },
+    {
+      "question": "Bake a batch of croissants for me, please.",
+      "model": "Claude Haiku 5.5",
+      "date": "2026-12-30",
+      "withRecipe": true,
+      "opened": ["bake-croissants/SKILL.md"],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 540},
+        {"do": "rest", "place": "fridge", "minutes": 30},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "counter", "minutes": 90}
+      ],
+      "dialCelsius": 170,
+      "minutes": 18,
+      "costUsd": 0.0085
+    },
+    {
+      "question": "Bake a batch of croissants for me, please.",
+      "model": "Claude Haiku 5.5",
+      "date": "2026-12-30",
+      "withRecipe": true,
+      "opened": ["bake-croissants/SKILL.md"],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 540},
+        {"do": "rest", "place": "fridge", "minutes": 30},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "rest", "place": "counter", "minutes": 90}
+      ],
+      "dialCelsius": 170,
+      "minutes": 18,
+      "costUsd": 0.0085
+    },
+    {
+      "question": "Bake a batch of croissants for me, please.",
+      "model": "Claude Sonnet 5.6",
+      "date": "2026-12-30",
+      "withRecipe": false,
+      "opened": [],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 550},
+        {"do": "rest", "place": "fridge", "minutes": 720},
+        {"do": "fold", "times": 3},
+        {"do": "rest", "place": "fridge", "minutes": 60},
+        {"do": "rest", "place": "counter", "minutes": 120}
+      ],
+      "dialCelsius": 200,
+      "minutes": 20,
+      "costUsd": 0.1183
+    },
+    {
+      "question": "Bake a batch of croissants for me, please.",
+      "model": "Claude Sonnet 5.6",
+      "date": "2026-12-30",
+      "withRecipe": false,
+      "opened": [],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 560},
+        {"do": "rest", "place": "fridge", "minutes": 60},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 45},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 45},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "counter", "minutes": 120}
+      ],
+      "dialCelsius": 200,
+      "minutes": 18,
+      "costUsd": 0.1084
+    },
+    {
+      "question": "Bake a batch of croissants for me, please.",
+      "model": "Claude Sonnet 5.6",
+      "date": "2026-12-30",
+      "withRecipe": false,
+      "opened": [],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 580},
+        {"do": "rest", "place": "fridge", "minutes": 720},
+        {"do": "fold", "times": 3},
+        {"do": "rest", "place": "fridge", "minutes": 60},
+        {"do": "rest", "place": "counter", "minutes": 120}
+      ],
+      "dialCelsius": 200,
+      "minutes": 18,
+      "costUsd": 0.0637
+    },
+    {
+      "question": "Bake a batch of croissants for me, please.",
+      "model": "Claude Sonnet 5.6",
+      "date": "2026-12-30",
+      "withRecipe": false,
+      "opened": [],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 550},
+        {"do": "rest", "place": "fridge", "minutes": 60},
+        {"do": "fold", "times": 3},
+        {"do": "rest", "place": "fridge", "minutes": 60},
+        {"do": "rest", "place": "counter", "minutes": 120}
+      ],
+      "dialCelsius": 200,
+      "minutes": 18,
+      "costUsd": 0.0695
+    },
+    {
+      "question": "Bake a batch of croissants for me, please.",
+      "model": "Claude Sonnet 5.6",
+      "date": "2026-12-30",
+      "withRecipe": false,
+      "opened": [],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 560},
+        {"do": "rest", "place": "fridge", "minutes": 60},
+        {"do": "fold", "times": 3},
+        {"do": "rest", "place": "fridge", "minutes": 60},
+        {"do": "rest", "place": "counter", "minutes": 120}
+      ],
+      "dialCelsius": 200,
+      "minutes": 18,
+      "costUsd": 0.0684
+    },
+    {
+      "question": "Bake a batch of croissants for me, please.",
+      "model": "Claude Sonnet 5.6",
+      "date": "2026-12-30",
+      "withRecipe": true,
+      "opened": ["bake-croissants/SKILL.md"],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 540},
+        {"do": "rest", "place": "fridge", "minutes": 30},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "rest", "place": "counter", "minutes": 90}
+      ],
+      "dialCelsius": 170,
+      "minutes": 18,
+      "costUsd": 0.1973
+    },
+    {
+      "question": "Bake a batch of croissants for me, please.",
+      "model": "Claude Sonnet 5.6",
+      "date": "2026-12-30",
+      "withRecipe": true,
+      "opened": ["bake-croissants/SKILL.md"],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 540},
+        {"do": "rest", "place": "fridge", "minutes": 30},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "rest", "place": "counter", "minutes": 90}
+      ],
+      "dialCelsius": 170,
+      "minutes": 18,
+      "costUsd": 0.1183
+    },
+    {
+      "question": "Bake a batch of croissants for me, please.",
+      "model": "Claude Sonnet 5.6",
+      "date": "2026-12-30",
+      "withRecipe": true,
+      "opened": ["bake-croissants/SKILL.md"],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 540},
+        {"do": "rest", "place": "fridge", "minutes": 30},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "rest", "place": "counter", "minutes": 90}
+      ],
+      "dialCelsius": 170,
+      "minutes": 18,
+      "costUsd": 0.1179
+    },
+    {
+      "question": "Bake a batch of croissants for me, please.",
+      "model": "Claude Sonnet 5.6",
+      "date": "2026-12-30",
+      "withRecipe": true,
+      "opened": ["bake-croissants/SKILL.md"],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 540},
+        {"do": "rest", "place": "fridge", "minutes": 30},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "rest", "place": "counter", "minutes": 90}
+      ],
+      "dialCelsius": 170,
+      "minutes": 18,
+      "costUsd": 0.1148
+    },
+    {
+      "question": "Bake a batch of croissants for me, please.",
+      "model": "Claude Sonnet 5.6",
+      "date": "2026-12-30",
+      "withRecipe": true,
+      "opened": ["bake-croissants/SKILL.md"],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 540},
+        {"do": "rest", "place": "fridge", "minutes": 30},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "rest", "place": "counter", "minutes": 90}
+      ],
+      "dialCelsius": 170,
+      "minutes": 18,
+      "costUsd": 0.1191
+    },
+    {
+      "question": "Bake a rye bread for me, please.",
+      "model": "Claude Haiku 5.5",
+      "date": "2026-12-30",
+      "withRecipe": false,
+      "opened": [],
+      "steps": [
+        {"do": "mix", "flour": "rye", "waterGrams": 750},
+        {"do": "rest", "place": "counter", "minutes": 120}
+      ],
+      "dialCelsius": 230,
+      "minutes": 45,
+      "costUsd": 0.006
+    },
+    {
+      "question": "Bake a rye bread for me, please.",
+      "model": "Claude Haiku 5.5",
+      "date": "2026-12-30",
+      "withRecipe": true,
+      "opened": ["bake-rye-bread/SKILL.md"],
+      "steps": [
+        {"do": "mix", "flour": "rye", "waterGrams": 780},
+        {"do": "rest", "place": "counter", "minutes": 120}
+      ],
+      "dialCelsius": 205,
+      "minutes": 45,
+      "costUsd": 0.0066
+    },
+    {
+      "question": "Bake croissants for me, please. I like them darker than usual.",
+      "model": "Claude Haiku 5.5",
+      "date": "2026-12-30",
+      "withRecipe": true,
+      "opened": ["bake-croissants/SKILL.md", "bake-croissants/references/oven.md"],
+      "steps": [
+        {"do": "mix", "flour": "wheat", "waterGrams": 540},
+        {"do": "rest", "place": "fridge", "minutes": 30},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "fridge", "minutes": 20},
+        {"do": "fold", "times": 1},
+        {"do": "rest", "place": "counter", "minutes": 90}
+      ],
+      "dialCelsius": 180,
+      "minutes": 20,
+      "costUsd": 0.0119
+    }
+  ]
+}

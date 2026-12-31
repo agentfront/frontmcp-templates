@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Source_Code_Pro } from 'next/font/google';
+import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 
 import { artDefs } from '@/art/bakery';
@@ -8,8 +8,8 @@ import { artCss } from '@/art/styles';
 
 import './globals.css';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
-const code = Source_Code_Pro({ subsets: ['latin'], variable: '--font-code' });
+const inter = localFont({ src: './fonts/inter.woff2', weight: '100 900', variable: '--font-inter' });
+const code = localFont({ src: './fonts/source-code-pro.woff2', weight: '200 900', variable: '--font-code' });
 
 export const metadata: Metadata = {
   title: 'MCP Skills',

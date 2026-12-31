@@ -137,6 +137,8 @@ test('answers AI apps on an older MCP version', async ({ request }) => {
 
 test('works with the keyboard alone', async ({ page }) => {
   await page.goto('/');
+  // Only the running page shows this, and before it runs no key does anything
+  await expect(widget(page).getByText('3 rooms are free on Friday')).toBeVisible();
   await page.getByRole('checkbox', { name: /Book a room/ }).focus();
   await page.keyboard.press('Space');
   await expect(page.locator('#chosen')).toContainText('createBooking');

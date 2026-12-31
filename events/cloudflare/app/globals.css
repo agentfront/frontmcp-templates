@@ -1,0 +1,633 @@
+@import 'tailwindcss';
+
+@custom-variant wide (@media (min-width: 1240px));
+@custom-variant max-wide (@media (max-width: 1239px));
+
+/* The colors, sizes and shadows of frontmcp.dev. Change them here to make the page yours. */
+@theme {
+  --color-*: initial;
+  --color-surface: light-dark(#ffffff, #23272f);
+  --color-raised: light-dark(#f6f7f9, #2b303b);
+  --color-ink: light-dark(#23272f, #f6f7f9);
+  --color-ink-2: light-dark(#404756, #ebecf0);
+  --color-muted: light-dark(#5e687e, #aab2c2);
+  --color-line: light-dark(#e5e7eb, #3b4250);
+  --color-line-strong: light-dark(#cfd4dc, #4e5769);
+  --color-control: light-dark(#7d8799, #7d8799);
+  --color-accent: light-dark(#0a7266, #3dbdab);
+  --color-accent-strong: light-dark(#06584f, #74d6c8);
+  --color-accent-soft: light-dark(#e4f5f2, #28433f);
+  --color-on-accent: light-dark(#ffffff, #0b1f1c);
+  --color-danger: light-dark(#a3312a, #f08e84);
+  --color-danger-soft: light-dark(#fbeae8, #46302f);
+  --color-ask: light-dark(#6b3fb5, #c3adf5);
+  --color-ask-soft: light-dark(#f0eafb, #3b3353);
+  --color-code-text: light-dark(#8a5300, #f0b95c);
+  --color-code-keyword: light-dark(#6b3fb5, #b99bf0);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-code), ui-monospace, monospace;
+  --shadow-card: 0 1px 2px rgb(17 32 31 / 5%), 0 12px 32px -8px rgb(17 32 31 / 16%);
+}
+
+:root {
+  color-scheme: light dark;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  overflow-x: clip;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+select {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@utility page {
+  width: 100%;
+  max-width: 1360px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 4vw, 60px);
+}
+
+@utility title {
+  font-size: clamp(2.1rem, 4.4vw, 3.3rem);
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+@utility lead {
+  max-width: 44rem;
+  margin: 20px auto 0;
+  color: var(--color-ink-2);
+  font-size: clamp(1.1rem, 1.5vw, 1.25rem);
+  line-height: 1.6;
+  text-align: center;
+  text-wrap: pretty;
+}
+
+@utility card {
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+@utility glow-panel {
+  border: 1px solid color-mix(in srgb, var(--color-accent) 14%, var(--color-line));
+  border-radius: 20px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, #3fc4ae 20%, var(--color-surface)),
+    color-mix(in srgb, #5b9be0 20%, var(--color-surface)) 55%,
+    color-mix(in srgb, #a58ae8 20%, var(--color-surface))
+  );
+}
+
+@utility control {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 14px;
+  border: 1px solid var(--color-control);
+  border-radius: 10px;
+  background: var(--color-surface);
+  font-size: 16px;
+}
+
+select.control {
+  appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%237d8799' stroke-width='2'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-position: right 12px center;
+  background-repeat: no-repeat;
+  background-size: 16px;
+}
+
+@utility button-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 26px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: 1.05rem;
+  font-weight: 650;
+
+  &:hover:not(:disabled) {
+    background: var(--color-accent-strong);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+
+@utility button-plain {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 24px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 999px;
+  background: var(--color-surface);
+  font-size: 1.05rem;
+  font-weight: 650;
+
+  &:hover:not(:disabled) {
+    background: var(--color-raised);
+  }
+}
+
+@utility link {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .appear {
+    animation: appear 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .scene * {
+    transition: none !important;
+  }
+}
+
+/* On a wide screen the harbor fills the page behind the words. On a narrow one it stands between them. */
+.story {
+  /* The part of the drawing a narrow screen shows, in the units of the drawing */
+  --from-left: 440;
+  --from-top: 20;
+  --seen-width: 905;
+  --seen-height: 612;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+  padding-bottom: 36px;
+}
+
+.asks-you {
+  --beside: 262px;
+}
+
+.scene-frame {
+  position: relative;
+  z-index: -1;
+  aspect-ratio: var(--seen-width) / var(--seen-height);
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+.scene-frame .scene-canvas {
+  position: absolute;
+  top: calc(var(--from-top) / var(--seen-height) * -100%);
+  left: calc(var(--from-left) / var(--seen-width) * -100%);
+  width: calc(1360 / var(--seen-width) * 100%);
+  aspect-ratio: 1360 / 800;
+}
+
+.scene-canvas > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+@media (max-width: 1239px) {
+  .scene-frame {
+    mask-image: linear-gradient(#000 91%, transparent);
+  }
+
+  /* Room for the chat, so nothing below it moves */
+  .story-talk {
+    position: relative;
+    min-height: 192px;
+    margin-block: 4px 20px;
+  }
+
+  .story-talk > * {
+    max-width: 30rem;
+  }
+}
+
+@media (max-width: 699px) {
+  .story-talk[data-asks='true'] .talk {
+    margin-top: 14px;
+  }
+}
+
+@media (min-width: 700px) and (max-width: 899px) {
+  .scene-frame {
+    margin-top: 32px;
+  }
+
+  .asks-you {
+    --beside: 284px;
+  }
+}
+
+/* A speech bubble of the ship that waits */
+@media (min-width: 700px) {
+  .asks-you {
+    position: absolute;
+    bottom: calc(100% + 4px + (var(--from-top) + var(--seen-height) - var(--y) * 800) / var(--seen-width) * 100vw);
+    left: calc((var(--x) * 1360 - var(--from-left)) / var(--seen-width) * 100vw - var(--beside));
+    width: 316px;
+  }
+
+  .asks-you > *::after {
+    position: absolute;
+    bottom: -8px;
+    left: calc(var(--beside) - 8px);
+    width: 16px;
+    height: 16px;
+    border: solid var(--color-ask);
+    border-width: 0 1px 1px 0;
+    background: var(--color-surface);
+    content: '';
+    rotate: 45deg;
+  }
+}
+
+/* On a tablet the words stand on the free water of the drawing */
+@media (min-width: 900px) and (max-width: 1239px) {
+  .story {
+    --from-left: 240;
+    --from-top: -30;
+    --seen-width: 1120;
+    --seen-height: 690;
+  }
+
+  .story-words {
+    position: absolute;
+    inset: 0 auto auto 0;
+  }
+
+  .story-words h1 {
+    font-size: 5.6vw;
+  }
+
+  .story-words p {
+    max-width: 19.5rem;
+    margin-top: 12px;
+    font-size: 1rem;
+  }
+
+  .scene-frame {
+    margin-top: 0;
+  }
+
+  .story-talk {
+    min-height: 0;
+    margin-block: 0;
+  }
+
+  .talk {
+    --edge: calc((var(--x) * 1360 - var(--from-left)) / var(--seen-width) * 100vw);
+    position: absolute;
+    bottom: 0;
+    left: var(--edge);
+    width: min(372px, 100vw - var(--edge) - 20px);
+    height: calc((var(--from-top) + var(--seen-height) - var(--y) * 800) / var(--seen-width) * 100vw);
+  }
+}
+
+@media (min-width: 1240px) {
+  .story {
+    --scene-width: clamp(1300px, 100vw, 1560px);
+    min-height: calc(var(--scene-width) * 696 / 1360);
+  }
+
+  .story-picker {
+    margin-top: 24px;
+  }
+
+  .scene-frame,
+  .story-talk {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .story-talk {
+    pointer-events: none;
+  }
+
+  .scene-frame .scene-canvas,
+  .story-talk .scene-canvas {
+    position: absolute;
+    top: 0;
+    right: 50%;
+    left: auto;
+    width: var(--scene-width);
+    aspect-ratio: 1360 / 800;
+    translate: min(50%, 50vw - 14px) 0;
+  }
+
+  .story-talk :is(.talk, .asks-you) {
+    position: absolute;
+    top: calc(var(--y) * 100%);
+    left: calc(var(--x) * 100%);
+    pointer-events: auto;
+  }
+
+  .talk {
+    width: 372px;
+  }
+
+  .asks-you {
+    bottom: auto;
+    margin-left: calc(var(--beside) * -1);
+    translate: 0 -100%;
+  }
+}
+
+.thinking {
+  display: inline-flex;
+  gap: 0.16em;
+  align-items: center;
+  height: 1em;
+}
+
+.thinking i {
+  width: 0.2em;
+  height: 0.2em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .thinking i {
+    animation: thinking 900ms ease-in-out infinite alternate;
+  }
+
+  .thinking i:nth-child(2) {
+    animation-delay: 180ms;
+  }
+
+  .thinking i:nth-child(3) {
+    animation-delay: 360ms;
+  }
+
+  :is(.step-tab, .part-card) .lifts {
+    transition: transform 320ms cubic-bezier(0.3, 1.5, 0.6, 1);
+  }
+
+  .part-card:hover .lifts {
+    transform: translateY(-8px);
+  }
+
+  .step-tab:hover .lifts {
+    transform: translateY(-14px);
+  }
+
+  .scene .wave {
+    animation: drift 5.2s ease-in-out infinite alternate;
+  }
+
+  .scene .wave-1 {
+    animation-delay: -1.7s;
+    animation-duration: 6.4s;
+  }
+
+  .scene .wave-2 {
+    animation-delay: -3.4s;
+    animation-duration: 7.3s;
+  }
+
+  .scene .bobs {
+    animation: bob 2.4s ease-in-out infinite alternate;
+  }
+
+  .scene .palm-leaves {
+    animation: sway 5.6s ease-in-out infinite alternate;
+  }
+
+  .scene[data-chat='asleep'] .sleeper-body {
+    animation: breathe 2.6s ease-in-out infinite alternate;
+  }
+
+  .scene .zzz {
+    transition: opacity 600ms;
+  }
+
+  .scene .zzz text {
+    animation: snore 3s ease-in-out infinite;
+  }
+
+  .scene .zzz text:nth-child(2) {
+    animation-delay: 380ms;
+  }
+
+  .scene .zzz text:nth-child(3) {
+    animation-delay: 760ms;
+  }
+
+  .scene .lamp-halo {
+    transition: opacity 260ms;
+    animation: glow 3.2s ease-in-out infinite alternate;
+  }
+
+  .scene[data-phone='lit'] .phone-body {
+    animation: buzz 460ms ease-in-out 2;
+  }
+
+  .scene .bird[data-pose='flies'] .wing {
+    animation: flap 190ms ease-in-out infinite alternate;
+  }
+
+  .scene .sealed .seal {
+    animation: stamp 420ms cubic-bezier(0.3, 1.4, 0.6, 1);
+  }
+
+  .scene .wake {
+    animation: wake 1.7s ease-out forwards;
+  }
+
+  .scene .splash {
+    animation: ring 900ms ease-out forwards;
+  }
+
+  .scene .splashes.large .splash {
+    animation-delay: 160ms;
+    animation-duration: 1.2s;
+  }
+
+  .scene .ring {
+    animation: ring 800ms ease-out forwards;
+  }
+
+  .scene .verdict .tag-size {
+    animation: appear 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+}
+
+.scene .unsealed .seal,
+.scene .hidden-bird {
+  display: none;
+}
+
+.scene[data-lamp='on'] .lamp-halo {
+  opacity: 1;
+  animation: none;
+}
+
+@keyframes drift {
+  from {
+    translate: -5px 0;
+  }
+
+  to {
+    translate: 5px 1.5px;
+  }
+}
+
+@keyframes bob {
+  to {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-0.9deg);
+  }
+
+  to {
+    transform: rotate(0.9deg);
+  }
+}
+
+@keyframes breathe {
+  to {
+    transform: translateY(-1.6px);
+  }
+}
+
+@keyframes snore {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+
+  45%,
+  70% {
+    opacity: 1;
+  }
+}
+
+@keyframes glow {
+  from {
+    opacity: 0.3;
+  }
+
+  to {
+    opacity: 0.5;
+  }
+}
+
+@keyframes buzz {
+  25% {
+    transform: rotate(-5deg);
+  }
+
+  75% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes flap {
+  from {
+    transform: scaleY(1);
+  }
+
+  to {
+    transform: scaleY(-0.45);
+  }
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    scale: 3;
+  }
+}
+
+@keyframes wake {
+  from {
+    opacity: 0.75;
+    scale: 0.35;
+  }
+
+  to {
+    opacity: 0;
+    scale: 1.5;
+  }
+}
+
+@keyframes ring {
+  from {
+    opacity: 0.9;
+    scale: 0.6;
+  }
+
+  to {
+    opacity: 0;
+    scale: 1.35;
+  }
+}
+
+@media (max-width: 699px) {
+  .scene .tag-size {
+    scale: 1.55;
+  }
+}
+
+@keyframes thinking {
+  from {
+    opacity: 0.25;
+  }
+}

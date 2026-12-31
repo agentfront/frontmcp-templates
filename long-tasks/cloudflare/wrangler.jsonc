@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "frontmcp-long-tasks",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "fetch_redirect_error"],
+  "assets": {
+    "directory": "dist/client",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "not_found_handling": "none",
+    "run_worker_first": ["/*", "!/_next/static/*"]
+  },
+  // The work that takes minutes
+  "workflows": [{ "name": "frontmcp-long-tasks", "binding": "TAKE_PICTURE", "class_name": "TakePicture" }],
+  // The first deployment creates them. They are on the free plan too
+  "durable_objects": { "bindings": [{ "name": "PICTURES", "class_name": "PictureStore" }, { "name": "STARTS", "class_name": "StartCounter" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PictureStore", "StartCounter"] }],
+  "observability": { "enabled": true }
+}

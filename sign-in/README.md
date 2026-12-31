@@ -27,10 +27,11 @@ Ask your AI app, or the chat on the page:
 | Folder | Runs on | What it needs | |
 | --- | --- | --- | --- |
 | [`vercel/`](./vercel) | Vercel, in a Next.js app | One secret and an Upstash Redis store. The button asks for the one and adds the other | [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?project-name=frontmcp-sign-in&repository-name=frontmcp-sign-in&repository-url=https%3A%2F%2Fgithub.com%2Fagentfront%2Ffrontmcp-templates%2Ftree%2Fmain%2Fsign-in%2Fvercel&env=JWT_SECRET&envDescription=At%20least%2032%20random%20characters%2C%20for%20example%20from%3A%20openssl%20rand%20-hex%2032&stores=%5B%7B%22type%22%3A%22integration%22%2C%22protocol%22%3A%22storage%22%2C%22integrationSlug%22%3A%22upstash%22%2C%22productSlug%22%3A%22upstash-kv%22%7D%5D) |
+| [`cloudflare/`](./cloudflare) | Cloudflare Workers | The Workers Paid plan, $5 a month. One secret, and its own address as a setting | [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/agentfront/frontmcp-templates/tree/main/sign-in/cloudflare) |
 
 Each folder is a complete project with its own README, tests and license. You can copy one folder and forget the rest.
 
-There is no Cloudflare version of this starter yet.
+Both have the same MCP server and the same page. The Cloudflare version leaves out the shared chat, which visitors use on your credit.
 
 ## Run it on your computer
 
@@ -53,6 +54,6 @@ The [README of the project](./vercel/README.md) has the details:
 - Hide a tool from everybody but one role
 - Try six ways to break in
 
-The MCP server is in `vercel/mcp/`.
+The MCP server is in `mcp/`, in every version.
 
 [All starters](../README.md) · [FrontMCP](https://frontmcp.dev)
