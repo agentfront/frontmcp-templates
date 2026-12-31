@@ -76,7 +76,7 @@ test('forgets a picture that the server does not know any more', async ({ page }
   await page.evaluate(() => localStorage.setItem('long-tasks:picture', JSON.stringify({ pictureId: 'c'.repeat(32), target: 'ring' })));
   await page.reload();
   await expect(story(page).getByRole('button', { name: 'Take a picture' })).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem('long-tasks:picture'))).toBeNull();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('long-tasks:picture'))).toBeNull();
 });
 
 test('calls the tools by hand, and shows what the model reads', async ({ page }) => {

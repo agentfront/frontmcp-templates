@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatWait, isSharedChatOn, networkOf, takeMessage, visitorOf, type CountMessage } from '@/lib/chat-limits';
+import { countInRedis, formatWait, isSharedChatOn, networkOf, takeMessage, visitorOf, type CountMessage } from '@/lib/chat-limits';
 
 function countInMemory(): CountMessage {
   const counts = new Map<string, number>();
@@ -38,6 +38,14 @@ describe('the limits of the shared chat', () => {
     const count = countInMemory();
     const answers = await Promise.all(Array.from({ length: 31 }, (_, index) => takeMessage(count, `visitor-${index}`, START)));
     expect(answers.filter(Boolean)).toEqual([expect.objectContaining({ scope: 'everyone' })]);
+  });
+
+  it('counts for each project alone when two of them share a store', async () => {
+    const used: string[] = [];
+    const redis = { eval: async (_script: string, keys: string[]) => (used.push(...keys), -1) } as never;
+    const counters = [{ key: 'chat:everyone', max: 1, seconds: 60 }];
+    for (const project of ['prj_one', 'prj_two', undefined]) await countInRedis(redis, project)(counters);
+    expect(used).toEqual(['prj_one:chat:everyone', 'prj_two:chat:everyone', 'chat:everyone']);
   });
 
   it('counts a whole IPv6 network as one visitor', () => {

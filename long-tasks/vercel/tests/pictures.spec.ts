@@ -64,13 +64,18 @@ describe('a picture from start to end', () => {
   });
 });
 
-it('asks the engine for the whole log, which is longer than a page of it', async () => {
+it('reads the whole log, also when the engine sends it in small pages', async () => {
   const app = await openApp();
   const id = await app.start();
-  const list = vi.spyOn((await getWorld()).events, 'list');
-  await app.watch(id);
-  expect(list).toHaveBeenCalledWith(expect.objectContaining({ pagination: { limit: 1000, sortOrder: 'asc' } }));
-  list.mockRestore();
+  await runUntil(app, id, ({ exposures }) => exposures >= 3);
+  await app.cancel(id);
+  const whole = (await app.watch(id)).data;
+  const { events } = await getWorld();
+  const list = events.list.bind(events);
+  const spy = vi.spyOn(events, 'list').mockImplementation((params) => list({ ...params, pagination: { ...params.pagination, limit: 4 } }));
+  expect((await app.watch(id)).data).toEqual(whole);
+  expect(spy.mock.calls.length).toBeGreaterThan(2);
+  spy.mockRestore();
 });
 
 describe('what the model and the page get', () => {

@@ -43,11 +43,12 @@ for i, key in ipairs(KEYS) do
 end
 return -1`;
 
-export function countInRedis(redis: Pick<Redis, 'eval'>): CountMessage {
+/** Projects on Vercel that share one store still count for themselves. */
+export function countInRedis(redis: Pick<Redis, 'eval'>, project = process.env.VERCEL_PROJECT_ID): CountMessage {
   return (counters) =>
     redis.eval(
       COUNT_SCRIPT,
-      counters.map(({ key }) => key),
+      counters.map(({ key }) => (project ? `${project}:${key}` : key)),
       counters.flatMap(({ max, seconds }) => [max, seconds]),
     ) as Promise<number>;
 }
