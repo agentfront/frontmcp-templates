@@ -71,7 +71,17 @@ function copyTracked(from, to) {
   for (const file of files) cpSync(join(from, file), join(to, file));
 }
 
+/** npm refuses packages of another version next to the ones they replace. Everything else stays at the version of the lock file. */
+function removeFrontMcpPackages() {
+  for (const path of ['@frontmcp', 'frontmcp', '.package-lock.json']) rmSync(join(copy, 'node_modules', path), { recursive: true, force: true });
+  const lockFile = join(copy, 'package-lock.json');
+  const lock = JSON.parse(readFileSync(lockFile, 'utf8'));
+  const others = Object.entries(lock.packages).filter(([path]) => !/(^|\/)node_modules\/(@frontmcp|frontmcp)(\/|$)/.test(path));
+  writeFileSync(lockFile, JSON.stringify({ ...lock, packages: Object.fromEntries(others) }, null, 2));
+}
+
 function runStep([name, command, args, env = {}]) {
+  if (name === 'FrontMCP packages') removeFrontMcpPackages();
   console.log(`\n== ${name}: ${command} ${args.join(' ')}`);
   const startedAt = Date.now();
   const { status } = spawnSync(command, args, { cwd: copy, env: { ...environment, ...env }, stdio: 'inherit' });
