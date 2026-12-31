@@ -39,12 +39,11 @@ test('keeps the door shut without a key, by a real answer of the real server', a
 });
 
 test('plays its film by itself, and stops at a good picture', async ({ page }) => {
-  test.setTimeout(70_000);
   await page.goto('/');
   await expect(asker(page, 'Mia')).toContainText('At the door');
-  await expect(page.locator('.sky .letter').first()).toBeVisible({ timeout: 20_000 });
-  await expect(asker(page, 'Mia')).toContainText('3 letters', { timeout: 20_000 });
-  await expect(talk(page)).toContainText('Mailboxes 3 and 5 are full.', { timeout: 40_000 });
+  await expect(page.locator('.sky .letter').first()).toBeVisible();
+  await expect(asker(page, 'Mia')).toContainText('3 letters');
+  await expect(talk(page)).toContainText('Mailboxes 3 and 5 are full.', { timeout: 60_000 });
   await expect(story(page).getByRole('button', { name: 'Play again' })).toBeVisible();
   await page.waitForTimeout(1_500);
   await expect(page.locator('.scene')).toHaveAttribute('data-extra-door', 'shown');
@@ -52,11 +51,10 @@ test('plays its film by itself, and stops at a good picture', async ({ page }) =
 });
 
 test('stops when somebody chooses in the middle of the film', async ({ page }) => {
-  test.setTimeout(60_000);
   await page.goto('/');
   await expect(asker(page, 'Mia')).toContainText('At the door');
   await asker(page, 'Theo').getByRole('button').click();
-  await expect(talk(page)).toContainText('Blue Note Records', { timeout: 20_000 });
+  await expect(talk(page)).toContainText('Blue Note Records');
   await page.waitForTimeout(4_000);
   await expect(talk(page)).toContainText('Blue Note Records');
   expect(await litRooms(page)).toEqual(['4', 'hall']);
@@ -100,12 +98,10 @@ test('calls the tools as one person', async ({ page }) => {
   await expect(answer).toContainText('class GetLaundryDayTool');
 });
 
-test('an AI app opens the sign-in page, and gets the key of the person who is chosen', async ({ page, request, baseURL }) => {
-  const redirect = 'http://localhost:33418/callback';
-  const registered = await request.post('/oauth/register', { data: { client_name: 'Made-up app', redirect_uris: [redirect], token_endpoint_auth_method: 'none' } });
+test('an AI app opens the sign-in page, and gets the key of the person who is chosen', async ({ page, request, baseURL, appAddress }) => {
+  const registered = await request.post('/oauth/register', { data: { client_name: 'Made-up app', redirect_uris: [appAddress], token_endpoint_auth_method: 'none' } });
   const { client_id } = (await registered.json()) as { client_id: string };
-  const query = new URLSearchParams({ client_id, redirect_uri: redirect, response_type: 'code', code_challenge: 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM', code_challenge_method: 'S256', state: 'made-up' });
-  await page.route('http://localhost:33418/**', (route) => route.fulfill({ body: 'the app is connected' }));
+  const query = new URLSearchParams({ client_id, redirect_uri: appAddress, response_type: 'code', code_challenge: 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM', code_challenge_method: 'S256', state: 'made-up' });
   await page.goto(`${baseURL}/oauth/authorize?${query}`);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Who are you?');
   await expect(page.locator('main')).toContainText('The key goes to an app on this computer');
@@ -113,7 +109,7 @@ test('an AI app opens the sign-in page, and gets the key of the person who is ch
   await page.getByRole('button', { name: /Theo/ }).click();
   await expect(page.getByText('the app is connected')).toBeVisible();
   const code = new URL(page.url()).searchParams.get('code')!;
-  const form = { client_id, redirect_uri: redirect, grant_type: 'authorization_code', code, code_verifier: 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk' };
+  const form = { client_id, redirect_uri: appAddress, grant_type: 'authorization_code', code, code_verifier: 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk' };
   const { access_token } = (await (await request.post('/oauth/token', { form })).json()) as { access_token: string };
   const headers = { accept: 'application/json, text/event-stream', authorization: `Bearer ${access_token}` };
   const answer = await request.post('/mcp', { headers, data: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'get_my_mail', arguments: {} } } });

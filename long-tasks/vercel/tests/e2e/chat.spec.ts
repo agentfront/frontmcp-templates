@@ -82,7 +82,7 @@ test('says so when the model fails, and tries again', async ({ page }) => {
   let isDown = true;
   await chatOnOwnKey(page, (turn) => (isDown ? undefined : answerTo(turn)));
   await conversation(page).getByRole('button', { name: QUESTION }).click();
-  await expect(conversation(page).getByRole('alert')).toBeVisible({ timeout: 25_000 });
+  await expect(conversation(page).getByRole('alert')).toBeVisible();
   isDown = false;
   await workbench(page).getByRole('button', { name: 'Try again' }).click();
   await expect(conversation(page)).toContainText('Done.');

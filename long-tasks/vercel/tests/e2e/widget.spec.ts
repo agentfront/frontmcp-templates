@@ -14,15 +14,14 @@ async function closeThePage(page: Page) {
 }
 
 test('gets clearer by itself, asks, and takes the answer', async ({ page }) => {
-  test.setTimeout(90_000);
   await openAndStart(page);
   await openChat(page);
   await expect(inChat(page).getByRole('status')).toHaveText('It gets clearer by itself. You can close this chat.');
   await expect(inChat(page).getByRole('img')).toHaveAttribute('alt', /^Whirlpool Galaxy after \d of 12 exposures$/);
-  await expect(inChat(page).getByRole('status')).toHaveText('Clouds came. Wait for a clear sky, or stop with what is there?', { timeout: 45_000 });
+  await expect(inChat(page).getByRole('status')).toHaveText('Clouds came. Wait for a clear sky, or stop with what is there?', { timeout: 60_000 });
   await expect(progress(page)).toHaveAttribute('aria-valuenow', '7');
   await inChat(page).getByRole('button', { name: 'Stop with 7' }).click();
-  await expect(inChat(page).getByRole('status')).toHaveText('Your picture is ready.', { timeout: 10_000 });
+  await expect(inChat(page).getByRole('status')).toHaveText('Your picture is ready.');
   await expect(inChat(page).getByRole('button', { name: /Wait|Stop|Cancel/ })).toHaveCount(0);
   await expect(now(page)).toContainText('You come back');
 });
@@ -35,7 +34,7 @@ test('tells a screen reader about a new state, and not about every exposure', as
     counted.changes = 0;
     new MutationObserver(() => (counted.changes += 1)).observe(element, { childList: true, characterData: true, subtree: true });
   });
-  await expect.poll(async () => Number(await progress(page).getAttribute('aria-valuenow')), { timeout: 20_000 }).toBeGreaterThanOrEqual(5);
+  await expect.poll(async () => Number(await progress(page).getAttribute('aria-valuenow'))).toBeGreaterThanOrEqual(5);
   expect(await inChat(page).getByRole('status').evaluate(() => (window as unknown as { changes: number }).changes)).toBe(0);
 });
 
@@ -45,7 +44,7 @@ test('shows the newest picture when a chat opens it again with its old answer', 
   const pictureId = await page.evaluate(() => JSON.parse(localStorage.getItem('long-tasks:picture')!).pictureId as string);
   const old = await callTool(request, 'get_picture', { pictureId });
   expect(old.structuredContent.status).toBe('working');
-  await expect(print(page)).toContainText('4 of 12', { timeout: 20_000 });
+  await expect(print(page)).toContainText('4 of 12');
   await callTool(request, 'cancel_picture', { pictureId });
   await story(page).getByRole('button', { name: 'Close the chat' }).click();
 
@@ -56,7 +55,7 @@ test('shows the newest picture when a chat opens it again with its old answer', 
     return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ jsonrpc: '2.0', id, result: old }) });
   });
   await story(page).getByRole('button', { name: /^Ask/ }).click();
-  await expect(inChat(page).getByRole('status')).toHaveText('Cancelled. This is what was there.', { timeout: 10_000 });
+  await expect(inChat(page).getByRole('status')).toHaveText('Cancelled. This is what was there.');
   await expect(inChat(page).getByRole('img')).toHaveAttribute('alt', /after [4-9] of 12/);
 });
 
@@ -78,7 +77,7 @@ test('stops asking when the work is over, and when nobody looks', async ({ page 
     Object.defineProperty(document, 'hidden', { value: false, configurable: true });
     document.dispatchEvent(new Event('visibilitychange'));
   });
-  await expect.poll(() => asked, { timeout: 8_000 }).toBeGreaterThan(0);
+  await expect.poll(() => asked).toBeGreaterThan(0);
 
   await inChat(page).getByRole('button', { name: 'Cancel' }).click();
   await expect(inChat(page).getByRole('status')).toHaveText('Cancelled. This is what was there.');
@@ -89,7 +88,6 @@ test('stops asking when the work is over, and when nobody looks', async ({ page 
 });
 
 test('gives up on a server that fails again and again, and tries again when asked', async ({ page }) => {
-  test.setTimeout(120_000);
   await openAndStart(page);
   await openChat(page);
   await closeThePage(page);
@@ -97,7 +95,7 @@ test('gives up on a server that fails again and again, and tries again when aske
   await expect(inChat(page).getByRole('status')).toHaveText('The server does not answer. The work may still go on.', { timeout: 60_000 });
   await page.unroute('**/mcp');
   await inChat(page).getByRole('button', { name: 'Try again' }).click();
-  await expect(inChat(page).getByRole('status')).not.toHaveText(/does not answer/, { timeout: 10_000 });
+  await expect(inChat(page).getByRole('status')).not.toHaveText(/does not answer/);
 });
 
 test('says so when a press did not reach the server', async ({ page }) => {
@@ -113,7 +111,6 @@ test('says so when a press did not reach the server', async ({ page }) => {
 });
 
 test('works with the keyboard alone, and on the whole screen', async ({ page }) => {
-  test.setTimeout(90_000);
   await openAndStart(page);
   await openChat(page);
   await inChat(page).getByRole('button', { name: 'Larger picture' }).focus();
@@ -131,7 +128,7 @@ test('works with the keyboard alone, and on the whole screen', async ({ page }) 
   await page.keyboard.press('Tab');
   await expect(inChat(page).getByRole('button', { name: 'Stop with 7' })).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(inChat(page).getByRole('status')).toHaveText('Your picture is ready.', { timeout: 10_000 });
+  await expect(inChat(page).getByRole('status')).toHaveText('Your picture is ready.');
 });
 
 test('follows the colors of the chat', async ({ page }) => {

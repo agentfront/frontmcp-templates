@@ -1,11 +1,21 @@
 import { randomInt } from 'node:crypto';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 
 import { expect, test as base, type Page } from '@playwright/test';
 
 /** Every test comes from a network of its own, so the limits of one visitor don't count them together. */
-export const test = base.extend({
+export const test = base.extend<{ appAddress: string }>({
   extraHTTPHeaders: async ({}, use) => {
     await use({ 'x-real-ip': `10.${randomInt(256)}.${randomInt(256)}.${randomInt(256)}` });
+  },
+  /** Where a made-up AI app on this computer waits for its key. */
+  appAddress: async ({}, use) => {
+    const app = createServer((_request, response) => response.end('the app is connected'));
+    await new Promise<void>((resolve) => app.listen(0, 'localhost', resolve));
+    await use(`http://localhost:${(app.address() as AddressInfo).port}/callback`);
+    app.closeAllConnections();
+    app.close();
   },
 });
 

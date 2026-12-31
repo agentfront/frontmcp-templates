@@ -13,7 +13,9 @@ const phone = { ...desktop, viewport: { width: 390, height: 844 }, hasTouch: tru
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
-  timeout: 60_000,
+  // Enough for a machine that draws few pictures a second: things move slower there
+  timeout: 240_000,
+  expect: { timeout: 30_000 },
   // Ten pictures can be at work at the same time, and most tests start one
   workers: 4,
   use: { baseURL: BASE_URL || url, trace: 'retain-on-failure' },

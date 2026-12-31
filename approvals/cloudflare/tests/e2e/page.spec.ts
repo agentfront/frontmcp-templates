@@ -60,17 +60,16 @@ test('sends the train back after a no, and the same call gets the same no', asyn
 });
 
 test('drives, takes a new question in the middle, and still pays what was paid', async ({ page }) => {
-  test.setTimeout(60_000);
   await page.goto('/');
-  await expect(page.locator('.tag.is-shown')).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('.tag.is-shown')).toBeVisible();
   await page.getByRole('button', { name: '€75 in two small parts' }).click();
-  await expect(asksYou(page)).toContainText('Refund €35 to Leo Marsh?', { timeout: 20_000 });
+  await expect(asksYou(page)).toContainText('Refund €35 to Leo Marsh?');
   await expect(tally(page, 'Paid by the AI alone')).toContainText('€58');
 
   await asksYou(page).getByRole('button', { name: 'Yes, refund €35' }).click();
   await expect(page.locator('.scene').first()).toHaveAttribute('data-signal', 'go');
-  await expect(page.locator('.scene').first()).toHaveAttribute('data-signal', 'stop', { timeout: 10_000 });
-  await expect(tally(page, 'Paid after your yes')).toContainText('€35', { timeout: 10_000 });
+  await expect(page.locator('.scene').first()).toHaveAttribute('data-signal', 'stop');
+  await expect(tally(page, 'Paid after your yes')).toContainText('€35');
 });
 
 test('the desk decides for the train at the signal, and can start again', async ({ page }) => {
@@ -128,7 +127,7 @@ test('shows a new request by itself, without a reload', async ({ page, request, 
     data: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'refund_ticket', arguments: { ticketId: 'T-271', amount: 120 } } },
   });
   expect(await sent.text()).toContain('waits for a person');
-  await expect(desk(page)).toContainText('Sam Okoro', { timeout: 10_000 });
+  await expect(desk(page)).toContainText('Sam Okoro');
 });
 
 test('the link of the AI opens the request here, and shows nothing in another browser', async ({ page, browser, baseURL }) => {
@@ -151,8 +150,8 @@ test('says so when the server does not answer, and recovers', async ({ page }) =
   await expect(answer(page)).toContainText('Noor Becker');
   await page.route(/\/(mcp|api\/desk)/, (route) => route.abort());
   await askFor(page, 'T-288', '12');
-  await expect(answer(page).getByRole('alert')).toContainText('The server did not answer.', { timeout: 15_000 });
-  await expect(desk(page)).toContainText('The server does not answer. Trying again.', { timeout: 10_000 });
+  await expect(answer(page).getByRole('alert')).toContainText('The server did not answer.');
+  await expect(desk(page)).toContainText('The server does not answer. Trying again.');
 
   await page.unroute(/\/(mcp|api\/desk)/);
   await askFor(page, 'T-288', '12');
@@ -246,6 +245,6 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 1024, height: 768
     test.skip(project.name === 'phone', 'the size is set here');
     await page.setViewportSize(viewport);
     await page.goto('/');
-    await expect(page.locator('.story').getByRole('button', { name: 'Yes, refund €240' })).toBeInViewport({ ratio: 1, timeout: 20_000 });
+    await expect(page.locator('.story').getByRole('button', { name: 'Yes, refund €240' })).toBeInViewport({ ratio: 1 });
   });
 }

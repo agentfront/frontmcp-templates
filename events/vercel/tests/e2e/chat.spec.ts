@@ -76,7 +76,7 @@ test('shows the letter also when the model fails, and tries again', async ({ pag
   await conversation(page).getByRole('button', { name: 'Tell me when the Juniper comes in.' }).click();
   await requests(page).getByRole('button', { name: 'Let the Juniper in' }).click();
   await expect(conversation(page)).toContainText('The Juniper is at pier 3, with 600 rolls of wool.');
-  await expect(conversation(page).getByRole('alert')).toBeVisible({ timeout: 25_000 });
+  await expect(conversation(page).getByRole('alert')).toBeVisible();
   isDown = false;
   await requests(page).getByRole('button', { name: 'Try again' }).click();
   await expect(conversation(page)).toContainText('Good news: the Juniper just came in');

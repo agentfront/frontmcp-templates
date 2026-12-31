@@ -40,8 +40,8 @@ test('moves the dough while it bakes, and never starts twice', async ({ page }) 
   await page.goto('/');
   await story(page).getByRole('button', { name: 'Bake without the recipe' }).click();
   await expect(story(page).getByRole('button', { name: 'Bake with the recipe' })).toBeDisabled();
-  await expect(story(page).locator('.scene')).toHaveAttribute('data-oven', 'on', { timeout: 8_000 });
-  await expect(story(page).getByRole('status')).toContainText('Out of the oven', { timeout: 8_000 });
+  await expect(story(page).locator('.scene')).toHaveAttribute('data-oven', 'on');
+  await expect(story(page).getByRole('status')).toContainText('Out of the oven');
   await expect(story(page).locator('.scene .out path').first()).toBeAttached();
 });
 
@@ -75,7 +75,7 @@ test('can be baked with the keyboard alone', async ({ page }) => {
       await button.focus();
       if ((await button.getAttribute('aria-pressed')) === 'false') await page.keyboard.press('Enter');
       await expect(button).toHaveAttribute('aria-pressed', 'true', { timeout: 1_000 });
-    }).toPass({ timeout: 15_000 });
+    }).toPass();
     await expect(button).toBeFocused();
   }
   await expect(kitchen(page).getByRole('figure').first()).toContainText('golden croissants');

@@ -4,11 +4,11 @@ import { collectErrors, compare, hold, knows, map, openStill, pick, seat, story,
 
 test('tells the story: words first, then a page', async ({ page }) => {
   await page.goto('/');
-  await expect(story(page)).toContainText('These 29 seats are free: A3, A9, B5', { timeout: 15_000 });
-  await expect(seat(story(page), 'D6')).toBeVisible({ timeout: 15_000 });
+  await expect(story(page)).toContainText('These 29 seats are free: A3, A9, B5');
+  await expect(seat(story(page), 'D6')).toBeVisible();
   await story(page).getByRole('button', { name: 'Sunday' }).click();
-  await expect(story(page)).toContainText('These 58 seats are free', { timeout: 15_000 });
-  await expect(map(story(page)).getByRole('heading', { name: 'Hamlet' })).toBeVisible({ timeout: 15_000 });
+  await expect(story(page)).toContainText('These 58 seats are free');
+  await expect(map(story(page)).getByRole('heading', { name: 'Hamlet' })).toBeVisible();
 });
 
 test('asks again for better seats, and the person still holds them', async ({ page }) => {
@@ -17,7 +17,7 @@ test('asks again for better seats, and the person still holds them', async ({ pa
   await pick(story(page), 'G2');
   await expect(knows(page)).toContainText('G1, G2');
   await story(page).getByRole('button', { name: 'Can we sit closer to the aisle?' }).click();
-  await expect(knows(page)).toContainText('D6, D7', { timeout: 15_000 });
+  await expect(knows(page)).toContainText('D6, D7');
   await expect(knows(page)).toContainText('heldno');
 });
 
@@ -26,12 +26,12 @@ test('says so when the server does not answer', async ({ page }) => {
   await page.route('**/mcp', (route) => route.abort());
   await pick(story(page), 'D6');
   await hold(story(page));
-  await expect(map(story(page)).getByRole('status')).toHaveText(/did not answer|Failed|failed/, { timeout: 15_000 });
+  await expect(map(story(page)).getByRole('status')).toHaveText(/did not answer|Failed|failed/);
   await story(page).getByRole('button', { name: 'Saturday' }).click();
-  await expect(story(page).getByRole('alert')).toBeVisible({ timeout: 15_000 });
+  await expect(story(page).getByRole('alert')).toBeVisible();
   await page.unroute('**/mcp');
   await story(page).getByRole('button', { name: 'Saturday' }).click();
-  await expect(map(story(page)).getByRole('heading', { name: 'A Midsummer Night’s Dream' })).toBeVisible({ timeout: 15_000 });
+  await expect(map(story(page)).getByRole('heading', { name: 'A Midsummer Night’s Dream' })).toBeVisible();
 });
 
 test('shows one answer in two apps', async ({ page }) => {
@@ -50,7 +50,7 @@ test('shows one answer in two apps', async ({ page }) => {
 test('stops every trick, and shows what the server said', async ({ page }) => {
   await openStill(page);
   await tricks(page).getByRole('button', { name: 'Try all of them' }).click();
-  await expect(tricks(page)).toContainText('7 of 7 stopped', { timeout: 20_000 });
+  await expect(tricks(page)).toContainText('7 of 7 stopped');
   await tricks(page).getByRole('button', { name: /^Pay one euro/ }).click();
   await expect(tricks(page)).toContainText('Unknown arguments: ');
   await tricks(page).getByRole('button', { name: /^Write HTML/ }).click();

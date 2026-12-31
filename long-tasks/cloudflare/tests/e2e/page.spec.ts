@@ -6,20 +6,19 @@ test('one press, and the picture gets clearer while the chat is closed', async (
   await page.goto('/');
   await story(page).getByRole('button', { name: 'Take a picture' }).click();
   const image = print(page).getByRole('img');
-  await expect(image.last()).toHaveAttribute('alt', 'Whirlpool Galaxy after 1 of 12 exposures', { timeout: 5_000 });
+  await expect(image.last()).toHaveAttribute('alt', 'Whirlpool Galaxy after 1 of 12 exposures');
   const first = await image.last().getAttribute('src');
-  await expect(story(page)).toContainText('The chat is closed', { timeout: 5_000 });
-  await expect(print(page)).toContainText('3 of 12', { timeout: 10_000 });
+  await expect(story(page)).toContainText('The chat is closed');
+  await expect(print(page)).toContainText('3 of 12');
   expect(await image.last().getAttribute('src')).not.toBe(first);
 });
 
 test('asks when clouds come, and is ready after the answer', async ({ page }) => {
-  test.setTimeout(90_000);
   await openAndStart(page);
   await waitForClouds(page);
   await expect(print(page)).toContainText('7 of 12');
   await now(page).getByRole('button', { name: 'Wait' }).click();
-  await expect(now(page)).toContainText('You come back', { timeout: 30_000 });
+  await expect(now(page)).toContainText('You come back');
   await expect(print(page)).toContainText('12 of 12');
   await now(page).getByRole('button', { name: 'Take another one' }).click();
   await expect(story(page).getByRole('button', { name: 'Take a picture' })).toBeVisible();
@@ -27,13 +26,13 @@ test('asks when clouds come, and is ready after the answer', async ({ page }) =>
 
 test('goes on after a reload, and a second tab shows the same', async ({ page, context }) => {
   await openAndStart(page);
-  await expect(print(page)).toContainText('2 of 12', { timeout: 10_000 });
+  await expect(print(page)).toContainText('2 of 12');
   await page.reload();
-  await expect(print(page)).toContainText(/[2-9] of 12/, { timeout: 5_000 });
+  await expect(print(page)).toContainText(/[2-9] of 12/);
   await expect(story(page)).toContainText('The chat is closed');
   const other = await context.newPage();
   await other.goto('/');
-  await expect(print(other)).toContainText('Whirlpool Galaxy', { timeout: 5_000 });
+  await expect(print(other)).toContainText('Whirlpool Galaxy');
   await expect(print(other).getByRole('img').last()).toBeVisible();
   await other.close();
 });
@@ -46,7 +45,7 @@ test('shows a step that failed, its second attempt, and nothing repeated', async
     await expect(log(page).getByRole('button', { name: 'Cancel it' })).toBeVisible({ timeout: 5_000 });
   }).toPass();
   const steps = log(page).getByRole('listitem').filter({ hasText: /^\d:\d\d/ });
-  await expect(steps.nth(3)).toContainText('Done', { timeout: 20_000 });
+  await expect(steps.nth(3)).toContainText('Done');
   await expect(steps.nth(2)).toContainText(/Exposure 3attempt 1.*Failed/);
   await expect(steps.nth(3)).toContainText('Exposure 3attempt 2');
   await expect(steps.filter({ hasText: 'Exposure 1' })).toHaveCount(1);
@@ -55,14 +54,13 @@ test('shows a step that failed, its second attempt, and nothing repeated', async
 });
 
 test('says so when the server does not answer, and goes on when it is back', async ({ page }) => {
-  test.setTimeout(90_000);
   await page.goto('/');
   await page.route('**/mcp', (route) => route.abort());
   await story(page).getByRole('button', { name: 'Take a picture' }).click();
   await expect(story(page).getByRole('alert')).toContainText('did not answer');
   await page.unroute('**/mcp');
   await story(page).getByRole('button', { name: 'Take a picture' }).click();
-  await expect(print(page)).toContainText('1 of 12', { timeout: 10_000 });
+  await expect(print(page)).toContainText('1 of 12');
 
   let asked = 0;
   await page.route('**/mcp', (route) => ((asked += 1), route.abort()));
@@ -72,7 +70,7 @@ test('says so when the server does not answer, and goes on when it is back', asy
   expect(asked).toBe(before);
   await page.unroute('**/mcp');
   await now(page).getByRole('button', { name: 'Try again' }).click();
-  await expect(print(page)).toContainText(/([2-9]|1\d) of 12/, { timeout: 10_000 });
+  await expect(print(page)).toContainText(/([2-9]|1\d) of 12/);
 });
 
 test('forgets a picture that the server does not know any more', async ({ page }) => {
