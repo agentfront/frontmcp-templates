@@ -13,7 +13,7 @@ let server: ChildProcess;
 
 async function startServer(url: string) {
   server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', new URL(url).port], { env: { ...process.env, WORKFLOW_TARGET_WORLD: 'local', WORKFLOW_LOCAL_DATA_DIR: dataDir }, stdio: 'ignore' });
-  await expect.poll(() => fetch(`${url}/icon.svg`).then(({ ok }) => ok, () => false), { timeout: 20_000 }).toBe(true);
+  await expect.poll(() => fetch(`${url}/icon.svg`).then(({ ok }) => ok, () => false)).toBe(true);
 }
 
 function killServer() {
@@ -28,16 +28,15 @@ test.afterAll(async () => {
 });
 
 test('goes on after the server was killed, and repeats nothing', async ({ request, baseURL }) => {
-  test.setTimeout(90_000);
   await startServer(baseURL!);
   const { structuredContent } = await callTool(request, 'take_picture', { target: 'whirlpool' });
   const { pictureId } = structuredContent as { pictureId: string };
   const look = async () => (await callTool(request, 'get_picture', { pictureId })).structuredContent as { exposures: number; status: string };
-  await expect.poll(async () => (await look()).exposures, { timeout: 25_000 }).toBeGreaterThanOrEqual(2);
+  await expect.poll(async () => (await look()).exposures).toBeGreaterThanOrEqual(2);
   const before = (await look()).exposures;
 
   await killServer();
   await startServer(baseURL!);
   expect(await look()).toMatchObject({ status: 'working', exposures: before });
-  await expect.poll(async () => (await look()).exposures, { timeout: 25_000 }).toBe(before + 1);
+  await expect.poll(async () => (await look()).exposures).toBe(before + 1);
 });

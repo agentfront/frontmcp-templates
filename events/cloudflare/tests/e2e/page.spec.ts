@@ -50,8 +50,6 @@ test('refuses the letter of the pirates, by a real answer of the real inbox', as
 });
 
 test('moves, starts again in the middle of the flight, and still tells the truth', async ({ page }) => {
-  // Ships and birds go slower when a machine draws few pictures a second
-  test.setTimeout(250_000);
   await page.goto('/');
   await yourTurn(page).getByRole('button', { name: 'Let the Aurora in' }).click({ timeout: 60_000 });
   await expect(page.locator('.bird.has-letter')).toBeVisible({ timeout: 60_000 });
@@ -148,7 +146,7 @@ test('says so when the server does not answer, and recovers', async ({ page }) =
   await page.route(/\/(mcp|api)/, (route) => route.abort());
   await yourTurn(page).getByRole('button').click();
   await expect(yourTurn(page).getByRole('alert')).toContainText('The server did not answer.');
-  await expect(letters(page)).toContainText('The server does not answer. Trying again.', { timeout: 10_000 });
+  await expect(letters(page)).toContainText('The server does not answer. Trying again.');
 
   await page.unroute(/\/(mcp|api)/);
   await yourTurn(page).getByRole('button', { name: 'Let the Aurora in' }).click();
@@ -156,13 +154,11 @@ test('says so when the server does not answer, and recovers', async ({ page }) =
   await expect(letters(page)).toContainText('Updates by itself');
 });
 
-test('an AI app signs in with one click, and gets the harbor of this browser', async ({ page, request, baseURL }) => {
+test('an AI app signs in with one click, and gets the harbor of this browser', async ({ page, request, baseURL, appAddress }) => {
   await openStill(page);
-  const redirect = 'http://localhost:33418/callback';
-  const registered = await request.post('/oauth/register', { data: { client_name: 'Made-up app', redirect_uris: [redirect], token_endpoint_auth_method: 'none' } });
+  const registered = await request.post('/oauth/register', { data: { client_name: 'Made-up app', redirect_uris: [appAddress], token_endpoint_auth_method: 'none' } });
   const { client_id } = (await registered.json()) as { client_id: string };
-  const query = new URLSearchParams({ client_id, redirect_uri: redirect, response_type: 'code', code_challenge: 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM', code_challenge_method: 'S256', state: 'made-up' });
-  await page.route('http://localhost:33418/**', (route) => route.fulfill({ body: 'the app is connected' }));
+  const query = new URLSearchParams({ client_id, redirect_uri: appAddress, response_type: 'code', code_challenge: 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM', code_challenge_method: 'S256', state: 'made-up' });
   await page.goto(`${baseURL}/oauth/authorize?${query}`);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Made-up app wants to hear when your ships come in');
   await expect(page.locator('dl')).toContainText('an app on this computer');
@@ -202,7 +198,7 @@ for (const viewport of [{ width: 1440, height: 800 }, { width: 1280, height: 720
     test.skip(project.name === 'phone', 'the size is set here');
     await page.setViewportSize(viewport);
     await page.goto('/');
-    await expect(yourTurn(page).getByRole('button', { name: 'Let the Aurora in' })).toBeInViewport({ ratio: 1, timeout: 20_000 });
+    await expect(yourTurn(page).getByRole('button', { name: 'Let the Aurora in' })).toBeInViewport({ ratio: 1 });
   });
 }
 
@@ -210,5 +206,5 @@ test('shows the button without scrolling on a phone', async ({ page }, { project
   test.skip(project.name === 'desktop', 'the size is the one of the phone');
   await page.setViewportSize({ width: 390, height: 740 });
   await page.goto('/');
-  await expect(yourTurn(page).getByRole('button', { name: 'Let the Aurora in' })).toBeInViewport({ ratio: 1, timeout: 20_000 });
+  await expect(yourTurn(page).getByRole('button', { name: 'Let the Aurora in' })).toBeInViewport({ ratio: 1 });
 });

@@ -9,6 +9,6 @@ test('asks on one server, and hears about it from the other', async ({ page, con
   await expect(shipRow(other, 'Aurora')).toBeVisible();
   await shipRow(other, 'Aurora').getByRole('button').click();
   await expect(shipRow(other, 'Aurora')).toContainText('1 letter');
-  await expect(letters(page)).toContainText('The Aurora is at pier 1', { timeout: 10_000 });
+  await expect(letters(page)).toContainText('The Aurora is at pier 1');
   await expect(yourTurn(page)).toContainText('The Marigold waits too');
 });

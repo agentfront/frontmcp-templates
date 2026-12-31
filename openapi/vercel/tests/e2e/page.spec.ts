@@ -10,24 +10,24 @@ const told = (page: Page) => page.locator('[aria-live="polite"]').first();
 
 test('tells the story with a real answer, and lights the free rooms', async ({ page }) => {
   await page.goto('/');
-  await expect(told(page)).toHaveText('Any room on Friday? Yes: Attic, Garden or Tower, from €90.', { timeout: 15_000 });
+  await expect(told(page)).toHaveText('Any room on Friday? Yes: Attic, Garden or Tower, from €90.');
   await expect(page.locator('.scene')).toHaveAttribute('data-lit', 'attic garden tower');
 });
 
 test('a tick moves the crate and the file, and never what the server serves', async ({ page }) => {
   await page.goto('/');
-  await expect(told(page)).toContainText('Yes:', { timeout: 15_000 });
+  await expect(told(page)).toContainText('Yes:');
   const calls: string[] = [];
   page.on('request', (request) => request.url().endsWith('/mcp') && calls.push(request.postData() ?? ''));
 
   await page.getByRole('checkbox', { name: /Cancel a booking/ }).check();
-  await expect(told(page)).toHaveText('Cancel booking B-204 This demo keeps that one locked. Yours could do it.', { timeout: 15_000 });
+  await expect(told(page)).toHaveText('Cancel booking B-204 This demo keeps that one locked. Yours could do it.');
   await expect(page.locator('.scene')).toHaveAttribute('data-tools', '0 1 2 3');
   await expect(page.locator('#chosen')).toContainText("cancelBooking: { name: 'cancel_booking' }");
   expect(calls.join()).not.toContain('cancel');
 
   await page.getByRole('checkbox', { name: /Find free rooms/ }).uncheck();
-  await expect(told(page)).toHaveText('Any room on Friday? I have no tool for that.', { timeout: 15_000 });
+  await expect(told(page)).toHaveText('Any room on Friday? I have no tool for that.');
   await expect(page.locator('.scene')).toHaveAttribute('data-tools', '1 2 3');
   await expect(page.locator('#chosen')).not.toContainText('findFreeRooms');
   await expect(page.getByRole('button', { name: /^find_free_rooms/ })).toBeVisible();
@@ -37,7 +37,7 @@ test('a tick moves the crate and the file, and never what the server serves', as
 test('says so in the story when the server does not answer', async ({ page }) => {
   await page.route('**/mcp', (route) => route.abort());
   await page.goto('/');
-  await expect(told(page)).toContainText('The API did not answer.', { timeout: 15_000 });
+  await expect(told(page)).toContainText('The API did not answer.');
 });
 
 test('opens on a real answer, and calls a tool', async ({ page }) => {
@@ -68,7 +68,7 @@ test('says so when the server does not answer, and recovers', async ({ page }) =
   await expect(widget(page).getByText('3 rooms are free on Friday')).toBeVisible();
   await page.route('**/mcp', (route) => route.abort());
   await page.getByRole('button', { name: 'Call find_free_rooms' }).click();
-  await expect(answer(page).getByRole('alert')).toContainText('The server did not answer.', { timeout: 15_000 });
+  await expect(answer(page).getByRole('alert')).toContainText('The server did not answer.');
 
   await page.unroute('**/mcp');
   await page.getByRole('button', { name: 'Call find_free_rooms' }).click();

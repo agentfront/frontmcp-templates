@@ -12,12 +12,12 @@ test('tells the story with real answers', async ({ page }) => {
   await expect(title).toContainText('Arrives Friday.');
 
   await page.getByRole('button', { name: 'Linen armchair' }).click();
-  await expect(title).toContainText('Late, now Monday.', { timeout: 15_000 });
+  await expect(title).toContainText('Late, now Monday.');
   await expect(page.locator('.town')).toHaveAttribute('data-at', '1');
 
   await page.route('**/mcp', (route) => route.abort());
   await page.getByRole('button', { name: 'Wool throw' }).click();
-  await expect(title).toContainText('No answer.', { timeout: 15_000 });
+  await expect(title).toContainText('No answer.');
 });
 
 test('opens on a real answer, and calls a tool', async ({ page }) => {
@@ -48,7 +48,7 @@ test('says so when the server does not answer, and recovers', async ({ page }) =
   await expect(widget(page).getByText('Arrives Friday')).toBeVisible();
   await page.route('**/mcp', (route) => route.abort());
   await page.getByRole('button', { name: 'Call track_order' }).click();
-  await expect(answer(page).getByRole('alert')).toContainText('The server did not answer.', { timeout: 15_000 });
+  await expect(answer(page).getByRole('alert')).toContainText('The server did not answer.');
 
   await page.unroute('**/mcp');
   await page.getByRole('button', { name: 'Call track_order' }).click();

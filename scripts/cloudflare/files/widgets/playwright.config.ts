@@ -8,6 +8,9 @@ const phone = { ...desktop, viewport: { width: 390, height: 844 }, hasTouch: tru
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
+  // Enough for a machine that draws few pictures a second: things move slower there
+  timeout: 240_000,
+  expect: { timeout: 30_000 },
   use: { baseURL: BASE_URL || url, trace: 'retain-on-failure' },
   projects: [
     { name: 'desktop', use: desktop },

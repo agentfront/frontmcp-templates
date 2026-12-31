@@ -37,11 +37,10 @@ test('piles up what the model reads, one pile for each way', async ({ page }) =>
 });
 
 test('flies, and a new question takes over from the one before', async ({ page }) => {
-  test.setTimeout(45_000);
   await page.goto('/');
-  await expect(page.locator('.trail').nth(2)).toBeAttached({ timeout: 15_000 });
+  await expect(page.locator('.trail').nth(2)).toBeAttached();
   await page.getByRole('button', { name: 'Is there enough water for tonight?' }).click();
-  await expect(verdict(page)).toContainText('24 calls became 3', { timeout: 28_000 });
+  await expect(verdict(page)).toContainText('24 calls became 3');
   await expect(page.locator('.scene')).toHaveAttribute('data-lit', 'tank F-1 F-6 F-8 F-12');
   await expect(page.locator('.story').getByRole('button', { name: 'One by one' })).toContainText('24');
 });
@@ -89,7 +88,7 @@ test('says so when the server does not answer, and recovers', async ({ page }) =
   await expect(answer(page)).toContainText('Hilltop');
   await page.route('**/mcp', (route) => route.abort());
   await page.getByRole('button', { name: 'Run the script' }).click();
-  await expect(answer(page).getByRole('alert')).toContainText('The server did not answer.', { timeout: 15_000 });
+  await expect(answer(page).getByRole('alert')).toContainText('The server did not answer.');
 
   await page.unroute('**/mcp');
   await page.getByRole('button', { name: 'Run the script' }).click();
