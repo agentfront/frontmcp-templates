@@ -1,7 +1,13 @@
 /** What is different on Cloudflare. See scripts/platforms.mjs. */
 
+import { deployButton, EXAMPLE_ADDRESS, REPOSITORY } from './shared.mjs';
+import * as skills from './starters/skills.mjs';
+
+/** The starters whose differences fill a file of their own. */
+const STARTERS = { skills };
+
 /** The starters that have a Cloudflare version. */
-export const TEMPLATES = ['starter', 'openapi', 'code-mode'];
+export const TEMPLATES = ['starter', 'openapi', 'code-mode', ...Object.keys(STARTERS)];
 
 /** What no file of a Cloudflare version may still say. */
 export const LEFTOVERS = /vercel|botid|upstash|ai gateway|shared ?chat/i;
@@ -21,10 +27,8 @@ const LEFT_OUT = [
   'tests/chat-route.spec.ts',
 ];
 
-export const choiceOf = () => ({ without: LEFT_OUT });
+export const choiceOf = (template) => ({ without: [...LEFT_OUT, ...(STARTERS[template]?.WITHOUT ?? [])] });
 
-const REPOSITORY = 'agentfront/frontmcp-templates';
-const EXAMPLE_ADDRESS = 'https://your-app.your-name.workers.dev';
 
 const ADDRESS_FROM_REQUEST = `/** A Worker learns its address from the request. A link preview needs it for the picture. */
 export async function generateMetadata(): Promise<Metadata> {
@@ -57,8 +61,9 @@ const WORKBENCH = [
 const CHAT = [
   ['DefaultChatTransport, ', ''],
   ["import { MAX_MESSAGE_LENGTH } from '@/lib/chat-messages';\n", ''],
-  ['{ sharedChat, onCall }: { sharedChat: boolean; ', '{ onCall }: { '],
-  ["new SwitchableTransport(new DefaultChatTransport({ api: '/api/chat' }))", 'new SwitchableTransport()'],
+  ['function Chat({ sharedChat, ', 'function Chat({ '],
+  [/sharedChat: boolean;\s+/, ''],
+  [/new SwitchableTransport\(new DefaultChatTransport\(\{ api.+\}\)\)/, 'new SwitchableTransport()'],
   ['useState(!sharedChat)', 'useState(true)'],
   ['sharedChat || ownKey', 'ownKey'],
   ["{ownKey ? `On your ${ownKey.providerName} key, straight from this browser.` : 'Free to try, with limits.'}", 'On your {ownKey?.providerName} key, straight from this browser.'],
@@ -87,13 +92,10 @@ const siteOf = (template) => [
 const firstStepOf = (template) => [
   ["import { REPOSITORY } from '@/lib/site';\n", ''],
   [
-    /npx create-next-app@latest (\S+) --example \$\{REPOSITORY\}\\ncd \S+\\nnpm run dev/,
-    `npx degit ${REPOSITORY}/${template}/cloudflare $1\\ncd $1\\nnpm install\\nnpm run dev`,
+    /npx create-next-app@latest (\S+) --example \$\{REPOSITORY\}(\\n|\n)cd \S+(?:\\n|\n)npm run dev/,
+    `npx degit ${REPOSITORY}/${template}/cloudflare $1$2cd $1$2npm install$2npm run dev`,
   ],
 ];
-
-const DEPLOY_BUTTON = (template) =>
-  `[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/${REPOSITORY}/tree/main/${template}/cloudflare)`;
 
 const ON_CLOUDFLARE = `## On Cloudflare
 
@@ -110,7 +112,7 @@ Plan on [Workers Paid](https://developers.cloudflare.com/workers/platform/pricin
 `;
 
 const readmeOf = (template) => [
-  [/^(# .+)\n\n(.+)\n\n(!\[.+)\n\n.+Deploy with Vercel.+\n/, `$1\n\n$3\n\n${DEPLOY_BUTTON(template)}\n\n<!-- dash-content-start -->\n\n$2\n`],
+  [/^(# .+)\n\n(.+)\n\n(!\[.+)\n\n.+Deploy with Vercel.+\n/, `$1\n\n$3\n\n${deployButton(template)}\n\n<!-- dash-content-start -->\n\n$2\n`],
   ['It runs in a Next.js app', 'It runs on Cloudflare Workers'],
   ['There is nothing to fill in.', 'There is nothing to fill in, but [plan on Workers Paid](#on-cloudflare).'],
   ['A visitor can always chat on their own key.', 'A visitor can chat on their own key.'],
@@ -242,7 +244,12 @@ The rooms and bookings are made up, nothing is stored, and what could change or 
   ],
 };
 
-export const editsOf = (template) => [...sharedEdits(template), ...ownEdits[template]];
+/** A starter with a file of its own names what it does not share, and says it there in its own way. */
+export function editsOf(template) {
+  const own = STARTERS[template];
+  if (!own) return [...sharedEdits(template), ...ownEdits[template]];
+  return [...sharedEdits(template).filter(([file]) => !own.INSTEAD.includes(file)), ...own.EDITS];
+}
 
 const PACKAGE = {
   starter: {
@@ -285,14 +292,15 @@ const ADDED_DEV_DEPENDENCIES = {
 
 export function packageOf(template, { name, version, scripts, dependencies, devDependencies, ...rest }) {
   const { '@upstash/redis': _redis, botid: _botid, next: _next, ...kept } = dependencies;
+  const own = STARTERS[template]?.packagesOf?.(dependencies);
   return {
     name,
     version,
-    ...PACKAGE[template],
+    ...(STARTERS[template]?.ABOUT ?? PACKAGE[template]),
     ...rest,
     scripts: { ...scripts, ...SCRIPTS },
-    dependencies: sortByName({ ...kept, ...ADDED_DEPENDENCIES }),
-    devDependencies: sortByName({ ...devDependencies, ...ADDED_DEV_DEPENDENCIES }),
+    dependencies: sortByName({ ...kept, ...ADDED_DEPENDENCIES, ...own?.dependencies }),
+    devDependencies: sortByName({ ...devDependencies, ...ADDED_DEV_DEPENDENCIES, ...own?.devDependencies }),
   };
 }
 

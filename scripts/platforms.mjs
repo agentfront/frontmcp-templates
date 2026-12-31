@@ -84,13 +84,14 @@ function readSection(path, heading) {
   return section?.trim() ?? '';
 }
 
-/** An edit is a pair: what the text says, exactly once, and what to say instead. */
+/** An edit is a pair: what the text says, exactly once, and what to say instead. With a third value, 'every', it may say it more often. */
 function applyEdits(path, original, edits) {
   let text = original;
-  for (const [find, replacement] of edits) {
+  for (const [find, replacement, often] of edits) {
     const parts = find instanceof RegExp ? text.match(new RegExp(find, 'g')) : text.split(find).slice(1);
     const count = parts?.length ?? 0;
-    if (count === 1) text = text.replace(find, find instanceof RegExp ? replacement : () => replacement);
+    if (often === 'every' && count > 0) text = text.replaceAll(find instanceof RegExp ? new RegExp(find, 'g') : find, replacement);
+    else if (count === 1) text = text.replace(find, find instanceof RegExp ? replacement : () => replacement);
     else problems.push(`${path} has this ${count} times instead of once: ${String(find)}`);
   }
   return text;
