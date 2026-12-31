@@ -40,7 +40,11 @@ test('goes on after a reload, and a second tab shows the same', async ({ page, c
 
 test('shows a step that failed, its second attempt, and nothing repeated', async ({ page }) => {
   await page.goto('/');
-  await log(page).getByRole('button', { name: 'Make a step fail' }).click();
+  // Before the page runs, a click does nothing
+  await expect(async () => {
+    await log(page).getByRole('button', { name: 'Make a step fail' }).click({ timeout: 1_000 });
+    await expect(log(page).getByRole('button', { name: 'Cancel it' })).toBeVisible({ timeout: 5_000 });
+  }).toPass();
   const steps = log(page).getByRole('listitem').filter({ hasText: /^\d:\d\d/ });
   await expect(steps.nth(3)).toContainText('Done', { timeout: 20_000 });
   await expect(steps.nth(2)).toContainText(/Exposure 3attempt 1.*Failed/);
