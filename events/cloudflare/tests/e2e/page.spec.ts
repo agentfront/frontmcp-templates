@@ -20,6 +20,20 @@ test('asks once, and the server speaks first when the ship comes in', async ({ p
   await expect(letters(page)).toContainText('Letters to this page (1)');
 });
 
+test('opens one harbor when somebody comes back to the page while it opens', async ({ page }) => {
+  let opened = 0;
+  await page.route('**/api/harbor', async (route) => {
+    if (route.request().method() === 'POST') {
+      opened += 1;
+      await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+      await new Promise((resolve) => setTimeout(resolve, 1_000));
+    }
+    await route.continue();
+  });
+  await openStill(page);
+  expect(opened).toBe(1);
+});
+
 test('refuses the letter of the pirates, by a real answer of the real inbox', async ({ page }) => {
   await openStill(page);
   await yourTurn(page).getByRole('button').click();

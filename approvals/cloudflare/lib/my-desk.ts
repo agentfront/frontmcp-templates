@@ -39,10 +39,21 @@ async function ask(path: string, init?: RequestInit): Promise<DeskView> {
 
 const post = (path: string, body: object = {}) => ask(path, { method: 'POST', body: JSON.stringify(body) });
 
+let creating: Promise<DeskView> | undefined;
+
+/** Two that ask at once get the same desk. */
+function create() {
+  creating ??= post('/api/desk').finally(() => {
+    creating = undefined;
+  });
+  return creating;
+}
+
 export async function refreshMyDesk(): Promise<DeskView> {
   try {
+    await creating;
     const view = await ask('/api/desk');
-    return view.needs === 'desk' ? await post('/api/desk') : view;
+    return view.needs === 'desk' ? await create() : view;
   } catch (error) {
     change({ state: 'unreachable' });
     throw error;

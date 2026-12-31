@@ -21,6 +21,19 @@ async function askFor(page: Page, ticketId: string, amount: string) {
   await page.getByRole('button', { name: 'Call refund_ticket' }).click();
 }
 
+test('opens one desk, and shows the first question, also on a slow line', async ({ page }) => {
+  let opened = 0;
+  await page.route('**/api/desk', async (route) => {
+    if (route.request().method() === 'POST') {
+      opened += 1;
+      await new Promise((resolve) => setTimeout(resolve, 1_000));
+    }
+    await route.continue();
+  });
+  await openStill(page);
+  expect(opened).toBe(1);
+});
+
 test('pays a small refund alone, and a large one only after the yes', async ({ page }) => {
   await openStill(page);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your AI asks. You decide.');
