@@ -7,12 +7,13 @@ import { ROOT } from '../projects.mjs';
 import { CHAT, deployButton, EXAMPLE_ADDRESS, REPOSITORY, WORKBENCH } from './shared.mjs';
 import * as approvals from './starters/approvals.mjs';
 import * as events from './starters/events.mjs';
+import * as longTasks from './starters/long-tasks.mjs';
 import * as signIn from './starters/sign-in.mjs';
 import * as skills from './starters/skills.mjs';
 import * as widgets from './starters/widgets.mjs';
 
 /** The starters whose differences fill a file of their own. */
-const STARTERS = { skills, widgets, approvals, 'sign-in': signIn, events };
+const STARTERS = { skills, widgets, approvals, 'sign-in': signIn, events, 'long-tasks': longTasks };
 
 /** The starters that have a Cloudflare version. */
 export const TEMPLATES = ['starter', 'openapi', 'code-mode', ...Object.keys(STARTERS)];
@@ -292,8 +293,8 @@ const ADDED_DEV_DEPENDENCIES = {
 };
 
 export function packageOf(template, { name, version, scripts, dependencies, devDependencies, ...rest }) {
-  const { '@upstash/redis': _redis, botid: _botid, esbuild: _esbuild, next: _next, ...kept } = dependencies;
-  const { ioredis: _ioredis, ...keptForWork } = devDependencies;
+  const { '@upstash/redis': _redis, botid: _botid, esbuild: _esbuild, next: _next, workflow: _workflow, ...kept } = dependencies;
+  const { ioredis: _ioredis, '@workflow/vitest': _engine, ...keptForWork } = devDependencies;
   const own = STARTERS[template]?.packagesOf?.(dependencies);
   return {
     name,

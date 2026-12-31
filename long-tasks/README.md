@@ -28,10 +28,11 @@ Ask your AI app, or the chat on the page:
 | Folder | Runs on | What it needs | |
 | --- | --- | --- | --- |
 | [`vercel/`](./vercel) | Vercel, in a Next.js app | Nothing | [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?project-name=frontmcp-long-tasks&repository-name=frontmcp-long-tasks&repository-url=https%3A%2F%2Fgithub.com%2Fagentfront%2Ffrontmcp-templates%2Ftree%2Fmain%2Flong-tasks%2Fvercel) |
+| [`cloudflare/`](./cloudflare) | Cloudflare Workers | The Workers Paid plan, $5 a month. Nothing to fill in | [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/agentfront/frontmcp-templates/tree/main/long-tasks/cloudflare) |
 
 Each folder is a complete project with its own README, tests and license. You can copy one folder and forget the rest.
 
-There is no Cloudflare version of this starter yet.
+Both have the same MCP server and the same page. The Cloudflare version leaves out the shared chat, which visitors use on your credit.
 
 ## Run it on your computer
 
@@ -54,6 +55,6 @@ The [README of the project](./vercel/README.md) has the details:
 - Stop the server in the middle and start it again
 - Put your own work in the workflow
 
-The MCP server is in `vercel/mcp/`.
+The MCP server is in `mcp/`, in every version.
 
 [All starters](../README.md) · [FrontMCP](https://frontmcp.dev)

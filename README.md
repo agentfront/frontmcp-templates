@@ -11,7 +11,7 @@ Nine small MCP servers to start from, built with [FrontMCP](https://frontmcp.dev
 | [**Events**](./events) | Tell the chat when something happens | [Vercel](./events/vercel) · [Cloudflare](./events/cloudflare) |
 | [**Sign-in**](./sign-in) | Give each person their own answer | [Vercel](./sign-in/vercel) · [Cloudflare](./sign-in/cloudflare) |
 | [**Widgets**](./widgets) | Let people click on the answer | [Vercel](./widgets/vercel) · [Cloudflare](./widgets/cloudflare) |
-| [**Long tasks**](./long-tasks) | Do work that takes minutes | [Vercel](./long-tasks/vercel) |
+| [**Long tasks**](./long-tasks) | Do work that takes minutes | [Vercel](./long-tasks/vercel) · [Cloudflare](./long-tasks/cloudflare) |
 | [**Skills**](./skills) | Show the model how you do it | [Vercel](./skills/vercel) · [Cloudflare](./skills/cloudflare) |
 
 New to MCP servers? Take the [FrontMCP Starter](./starter).
