@@ -39,4 +39,12 @@ describe('the limits of the telescope', () => {
     expect(await findLimit(NOW)).toBe('100 pictures an hour');
     expect(await findLimit(NOW + HOUR)).toBeUndefined();
   });
+
+  it('counts on when the engine sends its list in small pages', async () => {
+    const world = await getWorld();
+    const run = { status: 'completed', createdAt: new Date(NOW - 60_000) };
+    const list = vi.spyOn(world.runs, 'list').mockImplementation(async () => ({ data: Array(25).fill(run), cursor: 'next', hasMore: true }) as never);
+    expect(await findLimit(NOW)).toBe('100 pictures an hour');
+    expect(list).toHaveBeenCalledTimes(4);
+  });
 });

@@ -9,6 +9,7 @@ import { takePicture, type CloudAnswer, type Progress } from '@/workflows/take-p
 
 import { findLimit } from './limits';
 import { readLog, type LogEntry, type Status } from './log';
+import { readPages } from './pages';
 import type { TargetId } from './targets';
 import type { Telescope } from './telescope';
 
@@ -50,16 +51,18 @@ function inTurn<Result>(work: () => Promise<Result>): Promise<Result> {
   return result;
 }
 
-/** A picture has about 66 events. Without a number, the engine may send only the first 40. */
-const ALL_EVENTS = { limit: 1000, sortOrder: 'asc' } as const;
+/** A picture has about 66 events, and the engine decides how many of them it sends at once. */
+async function listEvents(runId: string) {
+  const { events } = await getWorld();
+  return readPages((cursor) => events.list({ runId, pagination: { limit: 1000, sortOrder: 'asc', cursor }, resolveData: 'none' }));
+}
 
 /** How far a picture is, or undefined when there is none with this id. */
 export async function findPicture(pictureId: string): Promise<Picture | undefined> {
   const hook = await findHook(keyOf(pictureId));
   if (!hook) return undefined;
-  const world = await getWorld();
-  const [about, events] = await Promise.all([hook.metadata as Promise<About>, world.events.list({ runId: hook.runId, pagination: ALL_EVENTS, resolveData: 'none' })]);
-  return { ...about, ...readLog(events.data, hook.hookId) };
+  const [about, events] = await Promise.all([hook.metadata as Promise<About>, listEvents(hook.runId)]);
+  return { ...about, ...readLog(events, hook.hookId) };
 }
 
 /** The newest stack of exposures. The steps write it down as they go. */

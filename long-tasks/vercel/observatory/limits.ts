@@ -1,8 +1,10 @@
 import { getWorld } from 'workflow/runtime';
 
+import { readPages } from './pages';
+
 const HOUR = 60 * 60 * 1000;
 
-/** The engine lists 100 runs at once, so a limit above that could not be checked. */
+/** Every start reads this many runs, so a higher limit would make it slower. */
 const MOST_AN_HOUR = 100;
 
 function readLimit(setting: string | undefined): number {
@@ -17,7 +19,10 @@ export const LIMITS = { atWork: 10, anHour: readLimit(process.env.PICTURES_AN_HO
 /** Which limit is reached, if any. The engine knows the runs of all instances. */
 export async function findLimit(now = Date.now()): Promise<string | undefined> {
   const world = await getWorld();
-  const { data: newest } = await world.runs.list({ pagination: { limit: MOST_AN_HOUR, sortOrder: 'desc' }, resolveData: 'none' });
+  const newest = await readPages(
+    (cursor) => world.runs.list({ pagination: { limit: MOST_AN_HOUR, sortOrder: 'desc', cursor }, resolveData: 'none' }),
+    (runs) => runs.length >= MOST_AN_HOUR,
+  );
   const ofThisHour = newest.filter(({ createdAt }) => now - createdAt.getTime() < HOUR);
   if (ofThisHour.length >= LIMITS.anHour) return `${LIMITS.anHour} pictures an hour`;
   const atWork = ofThisHour.filter(({ status }) => status === 'pending' || status === 'running');

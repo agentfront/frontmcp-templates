@@ -13,7 +13,8 @@ interface Allowed {
 
 const LIMITS = {
   'sign-in': { visitor: 30, everyone: 1_000, seconds: 15 * 60 },
-  page: { visitor: 30, everyone: 1_000, seconds: 60 },
+  // One visit signs in five times, and an office shares one network
+  page: { visitor: 120, everyone: 1_000, seconds: 60 },
   attack: { visitor: 40, everyone: 1_000, seconds: 60 },
 } satisfies Record<string, Allowed>;
 
