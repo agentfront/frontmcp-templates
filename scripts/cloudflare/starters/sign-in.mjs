@@ -27,8 +27,11 @@ export const ABOUT = {
   cloudflare: {
     label: 'MCP Sign-in',
     products: ['Workers', 'Durable Objects'],
-    categories: ['ai', 'authentication'],
-    bindings: { JWT_SECRET: { description: 'Signs the keys. At least 32 random characters, for example from: openssl rand -hex 32' } },
+    categories: ['ai'],
+    bindings: {
+      JWT_SECRET: { description: 'Signs the keys. At least 32 random characters, for example from: openssl rand -hex 32' },
+      SITE_URL: { description: 'The address of this Worker: `https://`, the project name above, and the `workers.dev` name of your account. You can also write it into `wrangler.jsonc` after the first deployment. Without it, nobody can sign in.' },
+    },
   },
 };
 

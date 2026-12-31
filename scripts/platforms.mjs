@@ -14,6 +14,7 @@ import { ROOT } from './projects.mjs';
 
 const PLATFORMS = { cloudflare, node, cli };
 const LOCK = 'package-lock.json';
+const CLOUDFLARE_CATEGORIES = ['starter', 'storage', 'ai'];
 
 const isCheck = process.argv.includes('--check');
 const problems = [];
@@ -52,8 +53,15 @@ function buildFiles(template, platform) {
     const text = fillSections(files.get(file)?.toString() ?? '');
     files.set(file, Buffer.from(applyEdits(`${original}/${file}`, text, edits)));
   }
-  const manifest = JSON.parse(readFileSync(join(ROOT, original, 'package.json'), 'utf8'));
-  return files.set('package.json', Buffer.from(`${JSON.stringify(platform.packageOf(template, manifest), null, 2)}\n`));
+  const manifest = platform.packageOf(template, JSON.parse(readFileSync(join(ROOT, original, 'package.json'), 'utf8')));
+  reportCategories(template, manifest.cloudflare?.categories ?? []);
+  return files.set('package.json', Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`));
+}
+
+/** The Deploy to Cloudflare button refuses a project with any other category, and only says that it can not read it. */
+function reportCategories(template, categories) {
+  const unknown = categories.filter((category) => !CLOUDFLARE_CATEGORIES.includes(category));
+  if (unknown.length > 0) problems.push(`${template}/cloudflare has a category that Cloudflare does not know: ${unknown.join(', ')}. It knows ${CLOUDFLARE_CATEGORIES.join(', ')}.`);
 }
 
 /** The files of the original that a version takes, under their new path. A name with a slash at the end is a folder. */
