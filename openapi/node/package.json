@@ -15,8 +15,8 @@
     "test:e2e": "vitest run --project built"
   },
   "dependencies": {
-    "@frontmcp/adapter-openapi": "2.0.0-rc.4",
-    "@frontmcp/sdk": "2.0.0-rc.4",
+    "@frontmcp/adapter-openapi": "2.0.0-rc.5",
+    "@frontmcp/sdk": "2.0.0-rc.5",
     "reflect-metadata": "^0.2.2",
     "zod": "^4.6.7"
   },
@@ -24,7 +24,7 @@
     "@ai-sdk/mcp": "^2.0.122",
     "@modelcontextprotocol/client": "^2.6.0",
     "@types/node": "^24.19.5",
-    "frontmcp": "2.0.0-rc.4",
+    "frontmcp": "2.0.0-rc.5",
     "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
