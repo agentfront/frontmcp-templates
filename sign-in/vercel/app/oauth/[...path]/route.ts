@@ -5,8 +5,11 @@ import { refuse } from '@/lib/answers';
 import { handleServerRequest } from '@/mcp/server';
 
 const COUNTED = ['/oauth/authorize', '/oauth/callback'];
-/** A browser must not keep these pages, show them inside another site, or tell their address to anybody. */
-const PAGE_HEADERS = { 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer' };
+/**
+ * A browser must not keep these pages, show them inside another site, or tell their address to one.
+ * With `no-referrer` it would also hide from this site that the form is its own, and FrontMCP refuses such a form.
+ */
+const PAGE_HEADERS = { 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'same-origin' };
 
 /** The sign-in of the MCP server. */
 export async function GET(request: NextRequest) {
