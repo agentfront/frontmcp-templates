@@ -10,6 +10,7 @@ export const deployButton = (template) =>
 export const readmeTop = (template) => [
   [/^(# .+)\n\n(.+)\n\n(!\[.+)\n\n.+Deploy with Vercel.+\n/, `$1\n\n$3\n\n${deployButton(template)}\n\n<!-- dash-content-start -->\n\n$2\n`],
   ['It runs in a Next.js app', 'It runs on Cloudflare Workers'],
+  ['](./app/opengraph-image.png)', '](./public/opengraph-image.png)'],
 ];
 
 /** The shared chat is not in a Cloudflare version. */
@@ -37,7 +38,7 @@ export const SOURCE = [
   ["const read = (path: string) => readFileSync(path, 'utf8').trim();\n\n", ''],
 ];
 
-/** For a \`source.ts\` with a list of files that all look the same. */
+/** For a `source.ts` with a list of files that all look the same. */
 export const SHOWN_LIST = [
   ['const SHOWN = {\n', 'const SHOWN = [\n'],
   [/ {2}('[^']+'): \(\) => read\(join\(process\.cwd\(\), '[^']+'\)\),/, '  $1,', 'every'],
@@ -61,9 +62,70 @@ function open(): Promise<WebFetchHandler> {
 }
 `,
   ],
-  ['const handler = await open();\n  return handler(request);', 'return (await open())(request);'],
+  ['const handler = await open();\n  return handler(', 'return (await open())('],
 ];
 
 export const PLAYWRIGHT_PORT = ['npm run start -- -p ${TEST_PORT}', 'npm run start -- --port ${TEST_PORT}'];
 
 export const nameOf = (template) => ['"frontmcp-starter"', `"frontmcp-${template}"`];
+
+const PAID_PLAN = `Plan on [Workers Paid](https://developers.cloudflare.com/workers/platform/pricing/), which is $5 a month. A fresh copy of the Worker builds the MCP server on its first request, and that takes more than the 10 ms of processor time that the free plan allows.`;
+
+/** `more` says what a deployment needs besides the two commands. */
+export const onCloudflare = (whatItIs, more = '') => `## On Cloudflare
+
+${whatItIs} The page is written as for Next.js, and [vinext](https://vinext.dev) builds it for Workers.
+
+\`\`\`bash
+npm run build && npm run deploy
+\`\`\`
+
+The first time, Wrangler asks you to sign in. The name of the Worker is in \`wrangler.jsonc\`.
+
+${more && `${more}\n\n`}${PAID_PLAN}
+
+`;
+
+/** A Worker with an entry of its own, which exports the class of a Durable Object. */
+export const withObject = (binding, className) => [
+  ['"main": "vinext/server/fetch-handler"', '"main": "worker.ts"'],
+  [
+    '  "observability"',
+    `  // The first deployment creates it. It is on the free plan too
+  "durable_objects": { "bindings": [{ "name": "${binding}", "class_name": "${className}" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["${className}"] }],
+  "observability"`,
+  ],
+];
+
+/** The runtime of Workers for tests, and its types. */
+export const RUNTIME_PACKAGES = { '@cloudflare/workers-types': '^5.20261217.1', esbuild: '^0.28.0', miniflare: '^5.20261217.0' };
+
+/** The tests run in Node.js, which has no `cloudflare:workers`. */
+export const VITEST_RUNTIME = [
+  "resolve: { alias: { '@': fileURLToPath(new URL('.', import.meta.url)) } },",
+  "resolve: { alias: { '@': fileURLToPath(new URL('.', import.meta.url)), 'cloudflare:workers': fileURLToPath(new URL('tests/helpers/cloudflare-workers.ts', import.meta.url)) } },",
+];
+
+export const VITEST_WIDGETS = [
+  ["import { defineConfig } from 'vitest/config';\n", "import { defineConfig } from 'vitest/config';\n\nimport { compiledWidgets } from './compiled-widgets.ts';\n"],
+  ['export default defineConfig({\n', 'export default defineConfig({\n  plugins: [compiledWidgets()],\n'],
+];
+
+/** The page of a widget is built before the Worker runs, so its path starts in this folder. */
+export const WIDGET_FILE = [
+  ["import { join } from 'node:path';\n\n", ''],
+  [/join\(process\.cwd\(\), ('mcp\/widgets\/[\w.-]+')\)/, '$1'],
+];
+
+/** The deployment brings its own store, so the button adds none. */
+export const SITE_WITHOUT_STORES = [
+  [/\/\*\* .+Upstash Redis.+\n/, ''],
+  [/const STORES = .+\n/, ''],
+  ['&stores=${encodeURIComponent(JSON.stringify(STORES))}', ''],
+];
+
+export const WIDGET_NEXT_CONFIG = [[/\/\*\* The server builds the widget when it starts.+\nconst WIDGET_PACKAGES.+\n\n/, ''], [/ {2}outputFileTracingIncludes: \{\n.+\n {2}\},\n/, '']];
+
+/** The configuration of Vite imports a file with its ending. */
+export const TYPESCRIPT_WIDGETS = [['    "noEmit": true,\n', '    "noEmit": true,\n    "allowImportingTsExtensions": true,\n']];

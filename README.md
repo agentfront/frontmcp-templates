@@ -10,7 +10,7 @@ Nine small MCP servers to start from, built with [FrontMCP](https://frontmcp.dev
 | [**Approvals**](./approvals) | Let a person say yes first | [Vercel](./approvals/vercel) |
 | [**Events**](./events) | Tell the chat when something happens | [Vercel](./events/vercel) |
 | [**Sign-in**](./sign-in) | Give each person their own answer | [Vercel](./sign-in/vercel) |
-| [**Widgets**](./widgets) | Let people click on the answer | [Vercel](./widgets/vercel) |
+| [**Widgets**](./widgets) | Let people click on the answer | [Vercel](./widgets/vercel) · [Cloudflare](./widgets/cloudflare) |
 | [**Long tasks**](./long-tasks) | Do work that takes minutes | [Vercel](./long-tasks/vercel) |
 | [**Skills**](./skills) | Show the model how you do it | [Vercel](./skills/vercel) · [Cloudflare](./skills/cloudflare) |
 

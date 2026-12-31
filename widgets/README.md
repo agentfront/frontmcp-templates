@@ -27,10 +27,11 @@ Ask your AI app, or the chat on the page:
 | Folder | Runs on | What it needs | |
 | --- | --- | --- | --- |
 | [`vercel/`](./vercel) | Vercel, in a Next.js app | An Upstash Redis store. The button adds it | [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?project-name=frontmcp-widgets&repository-name=frontmcp-widgets&repository-url=https%3A%2F%2Fgithub.com%2Fagentfront%2Ffrontmcp-templates%2Ftree%2Fmain%2Fwidgets%2Fvercel&stores=%5B%7B%22type%22%3A%22integration%22%2C%22protocol%22%3A%22storage%22%2C%22integrationSlug%22%3A%22upstash%22%2C%22productSlug%22%3A%22upstash-kv%22%7D%5D) |
+| [`cloudflare/`](./cloudflare) | Cloudflare Workers | The Workers Paid plan, $5 a month. Its store comes with the deployment | [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/agentfront/frontmcp-templates/tree/main/widgets/cloudflare) |
 
 Each folder is a complete project with its own README, tests and license. You can copy one folder and forget the rest.
 
-There is no Cloudflare version of this starter yet.
+Both have the same MCP server and the same page. The Cloudflare version leaves out the shared chat, which visitors use on your credit.
 
 ## Run it on your computer
 
@@ -53,6 +54,6 @@ The [README of the project](./vercel/README.md) has the details:
 - Try seven ways to cheat
 - See what to change before real use
 
-The MCP server is in `vercel/mcp/`.
+The MCP server is in `mcp/`, in every version.
 
 [All starters](../README.md) · [FrontMCP](https://frontmcp.dev)

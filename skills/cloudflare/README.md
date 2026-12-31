@@ -1,6 +1,6 @@
 # MCP Skills
 
-![A bakery cut open, drawn from above, and beside it a golden croissant baked with the recipe and a dark one baked without it](./app/opengraph-image.png)
+![A bakery cut open, drawn from above, and beside it a golden croissant baked with the recipe and a dark one baked without it](./public/opengraph-image.png)
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/agentfront/frontmcp-templates/tree/main/skills/cloudflare)
 
