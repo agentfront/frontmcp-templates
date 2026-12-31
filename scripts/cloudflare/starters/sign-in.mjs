@@ -27,7 +27,7 @@ export const ABOUT = {
   cloudflare: {
     label: 'MCP Sign-in',
     products: ['Workers', 'Durable Objects'],
-    categories: ['ai', 'authentication'],
+    categories: ['ai'],
     bindings: { JWT_SECRET: { description: 'Signs the keys. At least 32 random characters, for example from: openssl rand -hex 32' } },
   },
 };

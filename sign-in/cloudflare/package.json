@@ -9,8 +9,7 @@
       "Durable Objects"
     ],
     "categories": [
-      "ai",
-      "authentication"
+      "ai"
     ],
     "bindings": {
       "JWT_SECRET": {
