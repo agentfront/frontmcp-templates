@@ -2,17 +2,17 @@
 
 Nine small MCP servers to start from, built with [FrontMCP](https://frontmcp.dev). Each one shows one idea with a small world you can play with, and has a page where you can call every tool.
 
-| Starter | Take it to | Runs on |
-| --- | --- | --- |
-| [**FrontMCP Starter**](./starter) | Start a new MCP server | [Vercel](./starter/vercel) · [Cloudflare](./starter/cloudflare) · [Node.js](./starter/node) · [Command line](./starter/cli) |
-| [**OpenAPI to MCP**](./openapi) | Use an API you already have | [Vercel](./openapi/vercel) · [Cloudflare](./openapi/cloudflare) · [Node.js](./openapi/node) |
-| [**Code Mode**](./code-mode) | Answer questions that take many calls | [Vercel](./code-mode/vercel) · [Cloudflare](./code-mode/cloudflare) · [Node.js](./code-mode/node) |
-| [**Approvals**](./approvals) | Let a person say yes first | [Vercel](./approvals/vercel) · [Cloudflare](./approvals/cloudflare) |
-| [**Events**](./events) | Tell the chat when something happens | [Vercel](./events/vercel) · [Cloudflare](./events/cloudflare) |
-| [**Sign-in**](./sign-in) | Give each person their own answer | [Vercel](./sign-in/vercel) · [Cloudflare](./sign-in/cloudflare) |
-| [**Widgets**](./widgets) | Let people click on the answer | [Vercel](./widgets/vercel) · [Cloudflare](./widgets/cloudflare) |
-| [**Long tasks**](./long-tasks) | Do work that takes minutes | [Vercel](./long-tasks/vercel) · [Cloudflare](./long-tasks/cloudflare) |
-| [**Skills**](./skills) | Show the model how you do it | [Vercel](./skills/vercel) · [Cloudflare](./skills/cloudflare) |
+| Starter | Take it to | Runs on | Try it live |
+| --- | --- | --- | --- |
+| [**FrontMCP Starter**](./starter) | Start a new MCP server | [Vercel](./starter/vercel) · [Cloudflare](./starter/cloudflare) · [Node.js](./starter/node) · [Command line](./starter/cli) | [on Vercel](https://frontmcp-starter.vercel.app) · [on Cloudflare](https://frontmcp-starter.davidmantoon.workers.dev) |
+| [**OpenAPI to MCP**](./openapi) | Use an API you already have | [Vercel](./openapi/vercel) · [Cloudflare](./openapi/cloudflare) · [Node.js](./openapi/node) | [on Vercel](https://frontmcp-openapi.vercel.app) · [on Cloudflare](https://frontmcp-openapi.davidmantoon.workers.dev) |
+| [**Code Mode**](./code-mode) | Answer questions that take many calls | [Vercel](./code-mode/vercel) · [Cloudflare](./code-mode/cloudflare) · [Node.js](./code-mode/node) | [on Vercel](https://frontmcp-code-mode.vercel.app) · [on Cloudflare](https://frontmcp-code-mode.davidmantoon.workers.dev) |
+| [**Approvals**](./approvals) | Let a person say yes first | [Vercel](./approvals/vercel) · [Cloudflare](./approvals/cloudflare) | [on Vercel](https://frontmcp-approvals.vercel.app) · [on Cloudflare](https://frontmcp-approvals.davidmantoon.workers.dev) |
+| [**Events**](./events) | Tell the chat when something happens | [Vercel](./events/vercel) · [Cloudflare](./events/cloudflare) | [on Vercel](https://frontmcp-events.vercel.app) · [on Cloudflare](https://frontmcp-events.davidmantoon.workers.dev) |
+| [**Sign-in**](./sign-in) | Give each person their own answer | [Vercel](./sign-in/vercel) · [Cloudflare](./sign-in/cloudflare) | [on Vercel](https://frontmcp-sign-in.vercel.app) · [on Cloudflare](https://frontmcp-sign-in.davidmantoon.workers.dev) |
+| [**Widgets**](./widgets) | Let people click on the answer | [Vercel](./widgets/vercel) · [Cloudflare](./widgets/cloudflare) | [on Vercel](https://frontmcp-widgets.vercel.app) · [on Cloudflare](https://frontmcp-widgets.davidmantoon.workers.dev) |
+| [**Long tasks**](./long-tasks) | Do work that takes minutes | [Vercel](./long-tasks/vercel) · [Cloudflare](./long-tasks/cloudflare) | [on Vercel](https://frontmcp-long-tasks.vercel.app) · [on Cloudflare](https://frontmcp-long-tasks.davidmantoon.workers.dev) |
+| [**Skills**](./skills) | Show the model how you do it | [Vercel](./skills/vercel) · [Cloudflare](./skills/cloudflare) | [on Vercel](https://frontmcp-skills.vercel.app) · [on Cloudflare](https://frontmcp-skills.davidmantoon.workers.dev) |
 
 New to MCP servers? Take the [FrontMCP Starter](./starter).
 
