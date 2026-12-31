@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "frontmcp-sign-in",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "fetch_redirect_error"],
+  "assets": {
+    "directory": "dist/client",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "not_found_handling": "none",
+    "run_worker_first": ["/*", "!/_next/static/*"]
+  },
+  // Write the address of your Worker here after the first deployment, such as https://your-app.your-name.workers.dev. Without it, nobody can sign in
+  "vars": { "SITE_URL": "" },
+  // The first deployment creates it. It is on the free plan too
+  "durable_objects": { "bindings": [{ "name": "HOUSE", "class_name": "HouseStore" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["HouseStore"] }],
+  "observability": { "enabled": true }
+}

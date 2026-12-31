@@ -6,11 +6,12 @@ import { join } from 'node:path';
 import { ROOT } from '../projects.mjs';
 import { CHAT, deployButton, EXAMPLE_ADDRESS, REPOSITORY, WORKBENCH } from './shared.mjs';
 import * as approvals from './starters/approvals.mjs';
+import * as signIn from './starters/sign-in.mjs';
 import * as skills from './starters/skills.mjs';
 import * as widgets from './starters/widgets.mjs';
 
 /** The starters whose differences fill a file of their own. */
-const STARTERS = { skills, widgets, approvals };
+const STARTERS = { skills, widgets, approvals, 'sign-in': signIn };
 
 /** The starters that have a Cloudflare version. */
 export const TEMPLATES = ['starter', 'openapi', 'code-mode', ...Object.keys(STARTERS)];

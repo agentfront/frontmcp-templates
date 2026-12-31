@@ -160,3 +160,44 @@ export const CHAT_ON_OWN_KEY = [
 ];
 
 export const CHAT = [...CHAT_ON_OWN_KEY, ['{readError(error)}', "{error.message || 'The assistant could not answer.'}"]];
+
+/** A workbench where the visitor speaks as one of several people. */
+export const WORKBENCH_WITH_PERSON = [
+  ['  sharedChat: boolean;\n', ''],
+  ['{ sources, sharedChat, holder', '{ sources, holder'],
+  [' sharedChat={sharedChat}', ''],
+];
+
+/** The example of the secrets belongs to the project, and the file with real ones never does. */
+export const GITIGNORE_SECRETS = [['.dev.vars*\n', '.dev.vars*\n!.dev.vars.example\n']];
+
+/** The address of a deployment is a setting. A request never decides it. */
+export const withAddress = (whatFails) => [
+  '  // The first deployment creates it.',
+  `  // Write the address of your Worker here after the first deployment, such as ${EXAMPLE_ADDRESS}. ${whatFails}
+  "vars": { "SITE_URL": "" },
+  // The first deployment creates it.`,
+];
+
+/** The button of Cloudflare asks for the secret in .dev.vars.example, and needs nothing in its address. */
+export const SITE_WITH_SECRET = [
+  ...SITE_WITHOUT_STORES,
+  [/const SECRET = .+\n/, ''],
+  ['&env=JWT_SECRET&envDescription=${encodeURIComponent(SECRET)}', ''],
+];
+
+/** A Durable Object counts for all copies of the Worker. `global` is the name under which an original shares its counts in memory. */
+export const limitsWith = (global) => [
+  [/import \{ Redis \}[^]+?import \{ hasRest \} from '\.\/setup';\n/, "import { visitorOf } from '@/lib/visitor';\n\nimport { countTries } from './open-store';\n"],
+  [
+    global
+      ? new RegExp(`/\\*\\* For one process\\. Redis counts[^]+?const memoryCount = \\(shared\\.${global}.+\\n\\n`)
+      : /\/\*\* For one process\. Redis counts[^]+?const memoryCount = countInMemory\(\);\n\n/,
+    '',
+  ],
+  [/ {2}const count = hasRest\(\).+\n/, ''],
+  ['return (await count(counters)) === -1;', 'return (await countTries(counters)) === -1;'],
+];
+
+/** Cloudflare refuses a request that brings this header itself, so only a Worker on this computer gets it. */
+export const OWN_NETWORK = ["await use({ 'x-real-ip': `10.${randomInt(256)}.${randomInt(256)}.${randomInt(256)}` });", "// Cloudflare refuses a request that brings this header itself\n    await use(process.env.BASE_URL ? {} : { 'cf-connecting-ip': `10.${randomInt(256)}.${randomInt(256)}.${randomInt(256)}` });"];
