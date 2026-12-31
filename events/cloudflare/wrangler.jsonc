@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "frontmcp-events",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  // global_fetch_strictly_public lets it write to its own inbox
+  "compatibility_flags": ["nodejs_compat", "fetch_redirect_error", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": "dist/client",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "not_found_handling": "none",
+    "run_worker_first": ["/*", "!/_next/static/*"]
+  },
+  // Write the address of your Worker here after the first deployment, such as https://your-app.your-name.workers.dev. Without it, nobody can sign in
+  "vars": { "SITE_URL": "" },
+  // The first deployment creates them. They are on the free plan too
+  "durable_objects": { "bindings": [{ "name": "HARBORS", "class_name": "HarborStore" }, { "name": "SERVER", "class_name": "ServerStore" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["HarborStore", "ServerStore"] }],
+  "observability": { "enabled": true }
+}

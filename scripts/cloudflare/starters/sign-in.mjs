@@ -10,6 +10,7 @@ import {
   README_CHAT,
   readmeTop,
   RUNTIME_PACKAGES,
+  SETTINGS_ON_CLOUDFLARE,
   SHOWN_LIST,
   SITE_WITH_SECRET,
   SOURCE,
@@ -38,11 +39,6 @@ export const WITHOUT = ['mcp/edited-at.ts', 'tests/helpers/fake-upstash.ts', 'te
 export const INSTEAD = ['README.md', 'AGENTS.md', 'components/chat.tsx', 'components/workbench.tsx', 'components/connect.tsx', 'lib/assistant.ts'];
 
 export const packagesOf = ({ '@frontmcp/sdk': version }) => ({ dependencies: { '@frontmcp/utils': version }, devDependencies: RUNTIME_PACKAGES });
-
-const SETTINGS_ON_CLOUDFLARE = `A deployment needs two settings, and lets nobody in without them. The page says which one is missing.
-
-1. **Its address.** Deploy once, and open the page. Then write its address into \`wrangler.jsonc\`, and deploy again: \`"vars": { "SITE_URL": "${EXAMPLE_ADDRESS}" }\`. A request can't say it, because whoever sends a request can write any address into it.
-2. **A secret.** The deploy button asks for it. Otherwise run \`npx wrangler secret put JWT_SECRET\`, and paste what \`openssl rand -hex 32\` answers.`;
 
 const README = [
   ...readmeTop('sign-in'),

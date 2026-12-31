@@ -86,17 +86,19 @@ ${more && `${more}\n\n`}${PAID_PLAN}
 
 `;
 
-/** A Worker with an entry of its own, which exports the class of a Durable Object. */
-export const withObject = (binding, className) => [
+/** A Worker with an entry of its own, which exports the classes of its Durable Objects. */
+export const withObjects = (objects) => [
   ['"main": "vinext/server/fetch-handler"', '"main": "worker.ts"'],
   [
     '  "observability"',
-    `  // The first deployment creates it. It is on the free plan too
-  "durable_objects": { "bindings": [{ "name": "${binding}", "class_name": "${className}" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["${className}"] }],
+    `  // The first deployment creates ${Object.keys(objects).length > 1 ? 'them. They are' : 'it. It is'} on the free plan too
+  "durable_objects": { "bindings": [${Object.entries(objects).map(([name, className]) => `{ "name": "${name}", "class_name": "${className}" }`).join(', ')}] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": [${Object.values(objects).map((name) => `"${name}"`).join(', ')}] }],
   "observability"`,
   ],
 ];
+
+export const withObject = (binding, className) => withObjects({ [binding]: className });
 
 /** The runtime of Workers for tests, and its types. */
 export const RUNTIME_PACKAGES = { '@cloudflare/workers-types': '^5.20261217.1', esbuild: '^0.28.0', miniflare: '^5.20261217.0' };
@@ -144,13 +146,15 @@ export const WORKBENCH = [
   [' sharedChat={sharedChat}', ''],
 ];
 
+const OWN_TRANSPORT = [/new SwitchableTransport\(new DefaultChatTransport\(\{ api.+\}\)\)/, 'new SwitchableTransport()'];
+
 /** All of the chat but the line that shows an error. */
-export const CHAT_ON_OWN_KEY = [
+const chatOnOwnKey = (transport = OWN_TRANSPORT) => [
   ['DefaultChatTransport, ', ''],
   ["import { MAX_MESSAGE_LENGTH } from '@/lib/chat-messages';\n", ''],
   [/(function Chat\(\{.*?)sharedChat, /, '$1'],
   [/sharedChat: boolean;\s+/, ''],
-  [/new SwitchableTransport\(new DefaultChatTransport\(\{ api.+\}\)\)/, 'new SwitchableTransport()'],
+  transport,
   ['useState(!sharedChat)', 'useState(true)'],
   ['sharedChat || ownKey', 'ownKey'],
   ["{ownKey ? `On your ${ownKey.providerName} key, straight from this browser.` : 'Free to try, with limits.'}", 'On your {ownKey?.providerName} key, straight from this browser.'],
@@ -159,7 +163,10 @@ export const CHAT_ON_OWN_KEY = [
   [/\nfunction readError[^]+$/, ''],
 ];
 
-export const CHAT = [...CHAT_ON_OWN_KEY, ['{readError(error)}', "{error.message || 'The assistant could not answer.'}"]];
+export const CHAT_ON_OWN_KEY = chatOnOwnKey();
+
+export const chatWith = (transport) => [...chatOnOwnKey(transport), ['{readError(error)}', "{error.message || 'The assistant could not answer.'}"]];
+export const CHAT = chatWith();
 
 /** A workbench where the visitor speaks as one of several people. */
 export const WORKBENCH_WITH_PERSON = [
@@ -173,10 +180,10 @@ export const GITIGNORE_SECRETS = [['.dev.vars*\n', '.dev.vars*\n!.dev.vars.examp
 
 /** The address of a deployment is a setting. A request never decides it. */
 export const withAddress = (whatFails) => [
-  '  // The first deployment creates it.',
+  '  // The first deployment creates',
   `  // Write the address of your Worker here after the first deployment, such as ${EXAMPLE_ADDRESS}. ${whatFails}
   "vars": { "SITE_URL": "" },
-  // The first deployment creates it.`,
+  // The first deployment creates`,
 ];
 
 /** The button of Cloudflare asks for the secret in .dev.vars.example, and needs nothing in its address. */
@@ -201,3 +208,9 @@ export const limitsWith = (global) => [
 
 /** Cloudflare refuses a request that brings this header itself, so only a Worker on this computer gets it. */
 export const OWN_NETWORK = ["await use({ 'x-real-ip': `10.${randomInt(256)}.${randomInt(256)}.${randomInt(256)}` });", "// Cloudflare refuses a request that brings this header itself\n    await use(process.env.BASE_URL ? {} : { 'cf-connecting-ip': `10.${randomInt(256)}.${randomInt(256)}.${randomInt(256)}` });"];
+
+/** For a README, when a deployment needs its address and a secret. */
+export const SETTINGS_ON_CLOUDFLARE = `A deployment needs two settings, and lets nobody in without them. The page says which one is missing.
+
+1. **Its address.** Deploy once, and open the page. Then write its address into \`wrangler.jsonc\`, and deploy again: \`"vars": { "SITE_URL": "${EXAMPLE_ADDRESS}" }\`. A request can't say it, because whoever sends a request can write any address into it.
+2. **A secret.** The deploy button asks for it. Otherwise run \`npx wrangler secret put JWT_SECRET\`, and paste what \`openssl rand -hex 32\` answers.`;

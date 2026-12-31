@@ -1,0 +1,4 @@
+# Copy this file to .dev.vars for your own computer. For your Worker, use: npx wrangler secret put JWT_SECRET
+
+# Signs the tokens, and every other secret is made from it. At least 32 random characters, for example from: openssl rand -hex 32
+JWT_SECRET=
