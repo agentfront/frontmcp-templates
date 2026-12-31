@@ -124,7 +124,9 @@ function write(folder, wanted) {
     writeFileSync(path, content);
   }
   if (!isLockCurrent(folder, wanted)) {
-    execFileSync('npm', ['install', '--package-lock-only', '--no-audit', '--no-fund'], { cwd: join(ROOT, folder), stdio: 'inherit' });
+    // The packages of FrontMCP pin each other, so `install` cannot move them to another version one by one
+    const command = existsSync(join(ROOT, folder, LOCK)) ? 'update' : 'install';
+    execFileSync('npm', [command, '--package-lock-only', '--no-audit', '--no-fund'], { cwd: join(ROOT, folder), stdio: 'inherit' });
   }
 }
 

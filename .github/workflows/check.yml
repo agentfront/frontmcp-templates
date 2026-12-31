@@ -20,8 +20,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  # The starters use repairs that rc.3 lacks. Empty once rc.4 is on npm
-  UNPUBLISHED: release/2.0.x
+  # A branch of FrontMCP to test with when the starters need something that is not on npm yet, else empty
+  UNPUBLISHED:
 
 jobs:
   packages:
